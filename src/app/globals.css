@@ -8,8 +8,29 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-jost), Arial, Helvetica, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ABAYA brand palette (warm, muted, gold-accented). */
+@theme {
+  --color-sand: #f7f3ee;
+  --color-ivory: #f6f0e6;
+  --color-cream: #fdfcfa;
+  --color-mocha: #6e5c4a;
+  --color-mocha-deep: #59493a;
+  --color-gold: #b89b6b;
+  --color-gold-soft: #e5d8bd;
+  --color-ink: #2b2620;
+  --color-muted: #8a7f72;
+  --font-display: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+}
+
+/* Display/heading text (Cormorant) renders at a rich 600 by default so
+ * headings read luxe and never thin, even where no explicit weight is set. */
+.font-display {
+  font-weight: 600;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -20,7 +41,185 @@
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
+  background-image: linear-gradient(
+      rgba(253, 252, 250, 0.5),
+      rgba(253, 252, 250, 0.5)
+    ),
+    url("/bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-jost), Arial, Helvetica, sans-serif;
+}
+
+/*
+ * Authentication animation utilities.
+ *
+ * These are plain CSS animations (not Motion) so the server-rendered HTML and
+ * the client's first hydration render are always identical — no element is
+ * added/removed and no inline style depends on a client-only media query.
+ * Reduced-motion users get every animation disabled via the media query below.
+ */
+@keyframes auth-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes auth-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes auth-sway {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  50% {
+    rotate: 2.5deg;
+  }
+}
+
+@keyframes auth-spin-slow {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.auth-fade {
+  animation: auth-fade 1.2s ease-out both;
+}
+
+.auth-rise {
+  animation: auth-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-float {
+  animation: auth-float 11s ease-in-out infinite;
+}
+
+.auth-sway {
+  animation: auth-sway 26s ease-in-out infinite;
+}
+
+.auth-spin-slow {
+  animation: auth-spin-slow 120s linear infinite;
+}
+
+.auth-stagger > * {
+  animation: auth-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-stagger > *:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.auth-stagger > *:nth-child(2) {
+  animation-delay: 0.17s;
+}
+
+.auth-stagger > *:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+.auth-stagger > *:nth-child(4) {
+  animation-delay: 0.31s;
+}
+
+.auth-stagger > *:nth-child(5) {
+  animation-delay: 0.38s;
+}
+
+.auth-stagger > *:nth-child(6) {
+  animation-delay: 0.45s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-fade,
+  .auth-rise,
+  .auth-float,
+  .auth-sway,
+  .auth-spin-slow,
+  .auth-stagger > *,
+  .skeleton-shimmer,
+  .hero-zoom {
+    animation: none;
+  }
+}
+
+/*
+ * Skeleton shimmer used by the admin loading states. A soft gold-tinted
+ * highlight sweeps across the surface; disabled for reduced-motion users via
+ * the media query above.
+ */
+@keyframes shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(229, 216, 189, 0.4) 25%,
+    rgba(247, 243, 238, 0.95) 50%,
+    rgba(229, 216, 189, 0.4) 75%
+  );
+  background-size: 800px 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/*
+ * Hero carousel Ken Burns drift. The active poster breathes from a subtle
+ * crop to full frame while the slide crossfades; disabled for reduced-motion
+ * users via the media query above.
+ */
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.hero-zoom {
+  animation: hero-zoom 9s ease-out both;
+}
+
+/*
+ * Admin backdrop.
+ *
+ * The admin shell is transparent so the site-wide bg.jpg photo shows through;
+ * the sidebar, header, and every content panel sit on solid cream surfaces
+ * above it, so text stays fully readable.
+ */
+.admin-damask {
+  background: transparent;
 }
