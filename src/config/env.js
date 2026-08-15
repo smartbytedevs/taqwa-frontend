@@ -1,5 +1,5 @@
 const DEFAULT_API_BASE_URL = "https://taqwa-backend.vercel.app/api/v1";
-const DEFAULT_AUTH_BASE_URL = "http://localhost:3000";
+const DEFAULT_AUTH_BASE_URL = "https://www.taqwactg.com";
 const DEFAULT_AUTH_BASE_PATH = "/api/auth";
 
 function normalizeBaseUrl(value, fallback) {

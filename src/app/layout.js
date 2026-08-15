@@ -23,7 +23,7 @@ export const metadata = {
   description:
     "TAQWA — Timeless modest fashion. Premium abayas and elegant everyday wear for the modern woman.",
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+    process.env.NEXT_PUBLIC_SITE_URL || "https://www.taqwactg.com"
   ),
 };
 
