@@ -157,6 +157,118 @@ body {
   animation-delay: 0.45s;
 }
 
+/*
+ * Brand intro guard.
+ *
+ * An inline script in the root layout adds `taqwa-intro-seen` to <html> BEFORE
+ * the body is parsed whenever the session already saw the intro (or the route
+ * is excluded). The rule below then keeps the server-rendered intro sheet from
+ * ever painting — so a repeat visitor or an admin route never flashes the
+ * splash, while a first-time storefront visitor gets it as the very first
+ * frame. The sheet is unmounted from the DOM after hydration in both cases.
+ */
+html.taqwa-intro-seen [data-taqwa-intro] {
+  display: none !important;
+}
+
+/*
+ * Brand intro entrance.
+ *
+ * Pure CSS so the first paint is the designed intro with zero dependency on
+ * hydration. The sheet itself is solid from frame one (bg-ink, no fade); only
+ * the wordmark, flourish, tagline and medallion rise/fade in on a restrained
+ * stagger. Disabled for reduced-motion users via the media query below.
+ */
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes intro-scale-x {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.intro-wordmark {
+  animation: intro-rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.intro-divider {
+  animation: intro-scale-x 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
+}
+
+.intro-tagline {
+  animation: intro-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.8s both;
+}
+
+.intro-medallion {
+  animation: intro-fade 1.4s ease-out 0.2s both;
+}
+
+/*
+ * Route loading state.
+ *
+ * Quiet brand wordmark + gold hairline shown by the root loading boundary while
+ * a route streams its data. Restrained by design — no spinner — and hidden
+ * beneath the solid intro sheet during the initial visit, so it never competes
+ * with the BrandIntro. Disabled for reduced-motion users via the media query
+ * below.
+ */
+@keyframes loader-breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes loader-line {
+  0% {
+    transform: scaleX(0.4);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(0.4);
+    opacity: 0.4;
+  }
+}
+
+.loading-wordmark {
+  animation: loader-breathe 2.4s ease-in-out infinite;
+}
+
+.loading-line {
+  transform-origin: center;
+  animation: loader-line 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .auth-fade,
   .auth-rise,
@@ -165,7 +277,13 @@ body {
   .auth-spin-slow,
   .auth-stagger > *,
   .skeleton-shimmer,
-  .hero-zoom {
+  .hero-zoom,
+  .intro-wordmark,
+  .intro-divider,
+  .intro-tagline,
+  .intro-medallion,
+  .loading-wordmark,
+  .loading-line {
     animation: none;
   }
 }

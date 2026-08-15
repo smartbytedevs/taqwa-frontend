@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
   AnimatePresence,
@@ -29,55 +29,86 @@ function isStorefrontPath(pathname) {
   return !EXCLUDED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 }
 
+function isIntroSeen() {
+  try {
+    return window.sessionStorage.getItem(STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markIntroSeen() {
+  try {
+    window.sessionStorage.setItem(STORAGE_KEY, "1");
+  } catch {
+    /* storage unavailable (e.g. private mode) — still show this visit */
+  }
+}
+
 /**
  * One-time brand intro splash for the TAQWA storefront.
  *
- * A 2-second, pure-brand moment — wordmark, flourish and tagline settle over a
- * deep espresso-brown ground. When it ends the brand dissolves, then the solid
- * splash ground lifts upward like a curtain, progressively revealing the
- * storefront underneath. Shown at most once per browser session (sessionStorage)
- * and only
- * when the visitor first enters a storefront route, so it never replays on
- * in-app navigation.
+ * The sheet is server-rendered and placed ahead of `{children}` in the root
+ * layout, so the first paint is the intro itself — no loading fallback, no wait
+ * for hydration. The wordmark, flourish, tagline and medallion rise in via CSS
+ * animations (globals.css `.intro-*`), which run from parse time, before
+ * hydration, and honour prefers-reduced-motion.
  *
- * Everything is decided client-side inside effects (sessionStorage is never
- * touched during SSR) and the component renders nothing until then, keeping
- * hydration output stable. All motion honours prefers-reduced-motion.
+ * The exit stays under framer-motion: after a short hold the brand dissolves
+ * and the solid sheet wipes upward, revealing the storefront bottom-to-top.
+ * Once the wipe completes the sheet is unmounted from the DOM.
+ *
+ * Whether the intro is actually SEEN is decided client-side, in effects and in
+ * a tiny pre-paint guard script in the root layout:
+ *   - the guard hides the sheet before first paint when the session already
+ *     saw it (`taqwa-brand-intro-seen`) or the route is excluded, so repeat
+ *     visits and admin/auth routes never flash the splash;
+ *   - after hydration the effects below finalise that decision, recording the
+ *     sighting once the wipe is committed to and unmounting the sheet
+ *     otherwise.
+ *
+ * The intro plays at most once per session, only on a storefront page, and
+ * never between client-side page transitions (the root layout keeps the
+ * component mounted, so `phase` stays `done`).
  */
 export function BrandIntro() {
   const pathname = usePathname();
   const reduceMotion = useReducedMotion();
-  const [phase, setPhase] = useState("idle");
-  const evaluated = useRef(false);
+  const [phase, setPhase] = useState("enter");
   const introVisible = phase === "enter" || phase === "exit";
 
-  useEffect(() => {
-    if (evaluated.current) return;
-    evaluated.current = true;
-    if (!isStorefrontPath(pathname)) return;
-
-    let seen = false;
-    try {
-      seen = window.sessionStorage.getItem(STORAGE_KEY) === "1";
-    } catch {
-      seen = false;
-    }
-    if (!seen) {
-      try {
-        window.sessionStorage.setItem(STORAGE_KEY, "1");
-      } catch {
-        /* storage unavailable (e.g. private mode) — still show this visit */
-      }
-      requestAnimationFrame(() => setPhase("enter"));
-    }
-  }, [pathname]);
-
+  /* Drives the intro lifecycle after hydration. The sheet is server-rendered
+   * (and hidden pre-paint by the root-layout guard script when it should not
+   * appear), so this effect only needs to decide the client-side path:
+   *   - session already saw the intro or the route excludes it -> unmount,
+   *   - otherwise schedule the wipe.
+   * The effect is pure on purpose: effects are double-invoked on mount in
+   * development (StrictMode), so writing the session flag here would change
+   * the outcome of the second pass and unmount the sheet early. The flag is
+   * therefore written only once the wipe is actually committed to. */
   useEffect(() => {
     if (phase !== "enter") return undefined;
+
+    /* useReducedMotion() is null on the first client render (SSR-safe). Wait
+     * for it to resolve so the hold reflects the user's preference; a short
+     * fallback timer guards the unlikely case it never settles. */
+    if (reduceMotion === null) {
+      const fallback = window.setTimeout(() => setPhase("exit"), 1500);
+      return () => window.clearTimeout(fallback);
+    }
+
+    if (!isStorefrontPath(pathname) || isIntroSeen()) {
+      const raf = requestAnimationFrame(() => setPhase("done"));
+      return () => cancelAnimationFrame(raf);
+    }
+
     const holdMs = reduceMotion ? 900 : 1500;
-    const id = window.setTimeout(() => setPhase("exit"), holdMs);
+    const id = window.setTimeout(() => {
+      markIntroSeen();
+      setPhase("exit");
+    }, holdMs);
     return () => window.clearTimeout(id);
-  }, [phase, reduceMotion]);
+  }, [phase, pathname, reduceMotion]);
 
   useEffect(() => {
     if (!introVisible) return undefined;
@@ -94,12 +125,9 @@ export function BrandIntro() {
         {phase === "enter" ? (
           <motion.div
             key="brand-intro"
+            data-taqwa-intro
             variants={{
-              hidden: { opacity: 0 },
-              show: {
-                opacity: 1,
-                transition: { duration: 0.5, ease: "easeInOut" },
-              },
+              show: { opacity: 1 },
               exit: {
                 y: "-100%",
                 transition: {
@@ -109,7 +137,7 @@ export function BrandIntro() {
                 },
               },
             }}
-            initial="hidden"
+            initial={false}
             animate="show"
             exit="exit"
             className="fixed inset-0 z-[100] overflow-hidden bg-ink"
@@ -117,13 +145,7 @@ export function BrandIntro() {
           >
             <motion.div
               variants={{
-                hidden: {},
-                show: {
-                  transition: {
-                    staggerChildren: reduceMotion ? 0.05 : 0.14,
-                    delayChildren: reduceMotion ? 0.05 : 0.2,
-                  },
-                },
+                show: {},
                 exit: {
                   opacity: 0,
                   transition: {
@@ -134,7 +156,7 @@ export function BrandIntro() {
                   },
                 },
               }}
-              initial="hidden"
+              initial={false}
               animate="show"
               exit="exit"
               className="absolute inset-0 flex flex-col items-center justify-center"
@@ -143,54 +165,28 @@ export function BrandIntro() {
                 aria-hidden="true"
                 className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_45%,rgba(184,155,107,0.16),transparent_70%)]"
               />
-              <div aria-hidden="true" className="absolute text-gold-soft/40">
+              <div
+                aria-hidden="true"
+                className="intro-medallion absolute text-gold-soft/40"
+              >
                 <Medallion className="h-80 w-80 sm:h-96 sm:w-96" />
               </div>
 
               <div className="relative flex flex-col items-center gap-5 px-6 text-center">
-                <motion.span
-                  variants={{
-                    hidden: { opacity: 0, y: 16, scale: 0.98 },
-                    show: {
-                      opacity: 1,
-                      y: 0,
-                      scale: 1,
-                      transition: { duration: reduceMotion ? 0.2 : 0.75, ease: EASE },
-                    },
-                  }}
-                  className="font-display text-4xl leading-none tracking-[0.32em] text-ivory sm:text-6xl"
-                >
+                <span className="intro-wordmark font-display text-4xl leading-none tracking-[0.32em] text-ivory sm:text-6xl">
                   TAQWA
-                </motion.span>
+                </span>
 
-                <motion.div
-                  variants={{
-                    hidden: { opacity: 0, scaleX: 0 },
-                    show: {
-                      opacity: 1,
-                      scaleX: 1,
-                      transition: { duration: reduceMotion ? 0.2 : 0.6, ease: EASE },
-                    },
-                  }}
-                  className="w-40 origin-center sm:w-48"
+                <div
+                  className="intro-divider w-40 origin-center sm:w-48"
                   aria-hidden="true"
                 >
                   <Divider />
-                </motion.div>
+                </div>
 
-                <motion.span
-                  variants={{
-                    hidden: { opacity: 0, y: 10 },
-                    show: {
-                      opacity: 1,
-                      y: 0,
-                      transition: { duration: reduceMotion ? 0.2 : 0.7, ease: EASE },
-                    },
-                  }}
-                  className="text-[0.62rem] font-semibold uppercase tracking-[0.45em] text-gold"
-                >
+                <span className="intro-tagline text-[0.62rem] font-semibold uppercase tracking-[0.45em] text-gold">
                   Timeless Modest Fashion
-                </motion.span>
+                </span>
               </div>
             </motion.div>
           </motion.div>
