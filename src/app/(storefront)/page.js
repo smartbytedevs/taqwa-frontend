@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import Link from "next/link";
 import { ProductImage } from "./_components/product-image";
 import { EmptyState } from "./_components/empty-state";
@@ -47,6 +49,29 @@ const VALUE_PROPS = [
     copy: "Payments handled safely — your details stay private.",
   },
 ];
+
+const BANNER_DIR = path.join(process.cwd(), "public", "banner");
+const BANNER_EXTENSIONS = new Set([
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".webp",
+  ".avif",
+  ".gif",
+  ".svg",
+]);
+
+function getBannerFiles() {
+  if (!fs.existsSync(BANNER_DIR)) return [];
+  return fs
+    .readdirSync(BANNER_DIR)
+    .filter((file) => BANNER_EXTENSIONS.has(path.extname(file).toLowerCase()))
+    .sort()
+    .map((file) => ({
+      id: `banner-${file}`,
+      src: `/banner/${encodeURI(file)}`,
+    }));
+}
 
 async function loadHomeData() {
   const [categories, featured, newArrivals] = await Promise.all([
@@ -112,7 +137,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <HeroCarousel />
+      <HeroCarousel banners={getBannerFiles()} />
       {/* <ValueProps /> */}
 
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">

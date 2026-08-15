@@ -9,25 +9,6 @@ const AUTOPLAY_MS = 5500;
 const SWIPE_THRESHOLD = 48;
 const EASE = [0.22, 1, 0.36, 1];
 
-/**
- * Promotional posters served straight from /public/banner. Each image is a
- * self-contained campaign (the artwork carries the message — no overlays).
- */
-const BANNERS = [
-  {
-    id: "banner-1",
-    src: "/banner/Gemini_Generated_Image_4tw4uy4tw4uy4tw4.jpg",
-  },
-  {
-    id: "banner-2",
-    src: "/banner/Gemini_Generated_Image_en89gxen89gxen89.jpg",
-  },
-  {
-    id: "banner-3",
-    src: "/banner/Gemini_Generated_Image_zc0dkyzc0dkyzc0d.jpg",
-  },
-];
-
 function prefersReducedMotion() {
   if (typeof window === "undefined") return false;
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -36,13 +17,18 @@ function prefersReducedMotion() {
 /**
  * Storefront hero — full-width promotional poster carousel.
  *
+ * Banners are served straight from /public/banner (any image type — jpg,
+ * jpeg, png, webp, avif, gif, svg). The file list is scanned on the server
+ * at request time and passed in via props, so dropping a new file in
+ * /public/banner is all it takes to add a slide. Each image is a
+ * self-contained campaign (the artwork carries the message — no overlays).
  * Posters keep their native 11:6 ratio so banners are never cropped on any
  * screen size. Auto-advances every ~5.5s (pausing only when the tab is hidden
  * or the user prefers reduced motion) and supports arrows, dots, keyboard and
  * swipe navigation with a soft premium crossfade and slow Ken Burns drift.
  */
-export function HeroCarousel() {
-  const list = BANNERS;
+export function HeroCarousel({ banners = [] }) {
+  const list = banners;
   const count = list.length;
   const [active, setActive] = useState(0);
   const touchStartX = useRef(null);
@@ -97,6 +83,8 @@ export function HeroCarousel() {
     touchStartX.current = null;
     if (Math.abs(delta) > SWIPE_THRESHOLD) step(delta < 0 ? 1 : -1);
   };
+
+  if (count === 0) return null;
 
   return (
     <MotionConfig reducedMotion="user">
