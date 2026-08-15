@@ -1,8 +1,9 @@
 # Frontend Authentication Integration (Better Auth)
 
 Local-development authentication for the Taqwa frontend using
-[Better Auth](https://better-auth.com) `1.6.26`. This is an explicit,
-documented local configuration; production values are **not** established yet.
+[Better Auth](https://better-auth.com) `1.6.26`. The production integration is
+also wired end to end (see "Production contract" below); this document focuses
+on the explicit, documented local configuration.
 
 ## What is wired up
 
@@ -48,6 +49,7 @@ See `.env.example`. Required for local development:
 | `BETTER_AUTH_SECRET` | — | Required. Signs session tokens and encrypts the JWT private key at rest. Generate with `openssl rand -base64 32`. |
 | `BETTER_AUTH_URL` | `http://localhost:3000` | Public base URL of this app. |
 | `BETTER_AUTH_BASE_PATH` | `/api/auth` | Mount path of the Better Auth API. |
+| `BETTER_AUTH_TRUSTED_ORIGINS` | — | Comma-separated extra browser origins trusted for cookies / CSRF. The `baseUrl` origin is always trusted automatically. Production: `https://www.taqwactg.com,https://taqwactg.com`. |
 | `BETTER_AUTH_JWT_ALGORITHM` | `RS256` | Asymmetric algorithm for the JWT plugin key pair. |
 | `BETTER_AUTH_JWT_EXPIRATION_TIME` | `15m` | JWT lifetime. |
 | `MONGODB_URI` | — | Required. Connection string for the database that persists Better Auth data. The database name comes from the URI (e.g. `taqwa`). Server-side only; never committed. |
@@ -215,5 +217,45 @@ curl.exe -s -c c.txt -b c.txt http://localhost:3000/api/auth/token
 - Tokens, cookies, and secrets are never logged by the frontend or the
   backend integration code; error responses are pre-mapped to safe,
   user-facing messages (no raw backend bodies, no stack traces, no JWTs).
-- This setup is for local development only. Production issuer, audience, and
-  JWKS values are intentionally **not** established in this phase.
+
+## Production contract
+
+The production integration is established and verified (canonical origin is the
+www site):
+
+| | Production value |
+| --- | --- |
+| Frontend (this app) | `https://www.taqwactg.com` (apex `https://taqwactg.com` 308-redirects to it) |
+| Better Auth base path | `https://www.taqwactg.com/api/auth` |
+| JWT minting endpoint | `GET https://www.taqwactg.com/api/auth/token` (session cookie required) |
+| JWKS | `GET https://www.taqwactg.com/api/auth/jwks` |
+| Issuer / Audience | `https://www.taqwactg.com` |
+| Algorithm | `RS256` |
+| Backend base URL | `https://taqwa-backend.vercel.app/api/v1` |
+| Backend issuer/audience/JWKS env | `BETTER_AUTH_ISSUER`, `BETTER_AUTH_AUDIENCE`, `BETTER_AUTH_JWKS_URL` = `https://www.taqwactg.com` (`.../api/auth/jwks`) |
+| Authenticated endpoint (current) | `GET /me` |
+| Auth transport | `Authorization: Bearer <JWT>` |
+
+Frontend production env vars (Vercel):
+
+```dotenv
+BETTER_AUTH_URL=https://www.taqwactg.com
+BETTER_AUTH_BASE_PATH=/api/auth
+BETTER_AUTH_TRUSTED_ORIGINS=https://www.taqwactg.com,https://taqwactg.com
+BETTER_AUTH_JWT_ALGORITHM=RS256
+BETTER_AUTH_JWT_EXPIRATION_TIME=15m
+NEXT_PUBLIC_API_URL=https://taqwa-backend.vercel.app/api/v1
+```
+
+Backend production env vars (Vercel):
+
+```dotenv
+BETTER_AUTH_JWKS_URL=https://www.taqwactg.com/api/auth/jwks
+BETTER_AUTH_ISSUER=https://www.taqwactg.com
+BETTER_AUTH_AUDIENCE=https://www.taqwactg.com
+BETTER_AUTH_ALGORITHMS=RS256
+CORS_ORIGINS=https://www.taqwactg.com,https://taqwactg.com
+STORE_URL=https://www.taqwactg.com
+ADMIN_DASHBOARD_BASE_URL=https://www.taqwactg.com/admin/dashboard
+ADMIN_EMAIL=ctgtaqwa@gmail.com
+```

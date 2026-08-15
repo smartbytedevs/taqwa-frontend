@@ -237,15 +237,17 @@ were removed when the analytics dashboard replaced it.
 ## Configuration
 
 `src/config/env.js` normalizes env into `env.api.baseUrl` and
-`env.auth.baseUrl` / `env.auth.basePath` with localhost defaults. See
-`.env.example`:
+`env.auth.baseUrl` / `env.auth.basePath` / `env.auth.trustedOrigins` with
+production defaults (`https://taqwa-backend.vercel.app/api/v1`,
+`https://www.taqwactg.com`, `/api/auth`). See `.env.example`:
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | `http://localhost:4000/api/v1` | Backend base URL (browser-reachable; used server-side too) |
+| `NEXT_PUBLIC_API_URL` | `https://taqwa-backend.vercel.app/api/v1` | Backend base URL (browser-reachable; used server-side too) |
 | `BETTER_AUTH_SECRET` | — | Signs session tokens + encrypts the JWT private key at rest (server-only, never committed) |
-| `BETTER_AUTH_URL` | `http://localhost:3000` | Public base URL of this app |
+| `BETTER_AUTH_URL` | `https://www.taqwactg.com` | Public base URL of this app |
 | `BETTER_AUTH_BASE_PATH` | `/api/auth` | Mount path of the Better Auth API |
+| `BETTER_AUTH_TRUSTED_ORIGINS` | — | Comma-separated extra trusted browser origins (base URL origin is always trusted) |
 | `BETTER_AUTH_JWT_ALGORITHM` | `RS256` | JWT plugin key algorithm |
 | `BETTER_AUTH_JWT_EXPIRATION_TIME` | `15m` | JWT lifetime |
 | `MONGODB_URI` | — | MongoDB connection for Better Auth persistence (server-only) |

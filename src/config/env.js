@@ -10,6 +10,17 @@ function normalizeBaseUrl(value, fallback) {
   return url.replace(/\/+$/, "");
 }
 
+function parseOrigins(value) {
+  const raw = value?.trim();
+  if (!raw) {
+    return [];
+  }
+  return raw
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+}
+
 export const env = {
   api: {
     baseUrl: normalizeBaseUrl(
@@ -28,5 +39,12 @@ export const env = {
       process.env.BETTER_AUTH_BASE_PATH,
       DEFAULT_AUTH_BASE_PATH
     ),
+    // Additional browser origins Better Auth treats as trusted for cookies /
+    // CSRF checks (comma-separated in BETTER_AUTH_TRUSTED_ORIGINS). Better Auth
+    // also auto-reads that env var itself; listing it here keeps the allowlist
+    // explicit. The canonical origin is derived from baseUrl automatically, so
+    // the apex redirect (taqwactg.com -> www) only needs listing when browsers
+    // must be allowed to start auth from the apex.
+    trustedOrigins: parseOrigins(process.env.BETTER_AUTH_TRUSTED_ORIGINS),
   },
 };

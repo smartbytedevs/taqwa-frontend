@@ -13,6 +13,10 @@ export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: env.auth.baseUrl,
   basePath: env.auth.basePath,
+  // The canonical origin (derived from baseURL) is always trusted. Extra
+  // origins come from BETTER_AUTH_TRUSTED_ORIGINS (e.g. the apex
+  // https://taqwactg.com that 308-redirects to the www canonical origin).
+  trustedOrigins: [...new Set([env.auth.baseUrl, ...env.auth.trustedOrigins])],
   // Persistent storage via MongoDB (native driver). Collections are singular
   // (`user`, `session`, `account`, `verification`, `jwks`) so they never
   // collide with the Taqwa backend `users` collection. Users and sessions
