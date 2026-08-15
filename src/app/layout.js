@@ -1,4 +1,5 @@
 import { Cormorant_Garamond, Jost } from "next/font/google";
+import { BrandIntro } from "@/components/brand-intro";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -33,7 +34,10 @@ export default function RootLayout({ children }) {
       lang="en"
       className={`${cormorant.variable} ${jost.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {children}
+        <BrandIntro />
+      </body>
     </html>
   );
 }
