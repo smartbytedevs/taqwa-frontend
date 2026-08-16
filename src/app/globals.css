@@ -71,6 +71,21 @@ body::before {
 }
 
 /*
+ * Mobile: a `position: fixed` backdrop repaints on every scroll and re-sizes
+ * as the browser URL bar collapses/expands, which reads as a jittery,
+ * "acting weird" photo while swiping. On small screens the layer is instead
+ * absolutely positioned against the initial containing block: it stays a
+ * viewport-sized, cover-cropped photo at the top of the document and simply
+ * scrolls away with the content — a plain, stable background with no repaint
+ * or resize during scroll. Desktops keep the pinned photo.
+ */
+@media (max-width: 1023.98px) {
+  body::before {
+    position: absolute;
+  }
+}
+
+/*
  * Authentication animation utilities.
  *
  * These are plain CSS animations (not Motion) so the server-rendered HTML and

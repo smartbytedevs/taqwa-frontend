@@ -64,9 +64,6 @@ export const metadata = {
       "TAQWA — Timeless modest fashion. Premium abayas and elegant everyday wear for the modern woman.",
     images: [absoluteUrl("/bg.jpg")],
   },
-  icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-  },
 };
 
 export default function RootLayout({ children }) {

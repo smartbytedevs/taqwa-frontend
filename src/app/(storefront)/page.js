@@ -253,7 +253,7 @@ export default async function HomePage() {
         "@id": `${SITE_URL}/#organization`,
         name: "TAQWA",
         url: SITE_URL,
-        logo: absoluteUrl("/icon.svg"),
+        logo: absoluteUrl("/favicon.ico"),
         sameAs: [
           "https://www.facebook.com/TaQwaCTG",
           "https://www.instagram.com/taqwaofficialbd/",
