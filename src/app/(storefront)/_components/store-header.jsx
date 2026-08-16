@@ -52,19 +52,21 @@ export async function StoreHeader({ categories }) {
           </div>
           <Link
             href="/track-order"
-            className="inline-flex items-center gap-1.5 rounded-full p-2 text-sm text-ink transition-colors hover:bg-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
+            className="hidden md:inline-flex items-center gap-1.5 rounded-full p-2 text-sm text-ink transition-colors hover:bg-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
           >
             <TruckIcon className="h-5 w-5" />
             <span className="hidden sm:inline">Track order</span>
           </Link>
           <Link
             href={accountHref}
-            className="inline-flex items-center gap-1.5 rounded-full p-2 text-sm text-ink transition-colors hover:bg-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
+            className="hidden md:inline-flex items-center gap-1.5 rounded-full p-2 text-sm text-ink transition-colors hover:bg-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
           >
             <UserIcon />
             <span className="hidden sm:inline">{accountLabel}</span>
           </Link>
-          <WishlistButton />
+          <div className="hidden md:block">
+            <WishlistButton />
+          </div>
           <CartButton />
         </div>
       </div>
