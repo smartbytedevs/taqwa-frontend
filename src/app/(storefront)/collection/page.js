@@ -8,15 +8,34 @@ import {
   fetchCategories,
   fetchProducts,
 } from "../lib/catalog-data";
+import { absoluteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 const SORTS = new Set(["newest", "priceAsc", "priceDesc", "featured"]);
 
+const COLLECTION_DESCRIPTION =
+  "Browse the full TAQWA collection — premium abayas and elegant everyday modest wear.";
+
 export const metadata = {
   title: "All Products",
-  description:
-    "Browse the full TAQWA collection — premium abayas and elegant everyday modest wear.",
+  description: COLLECTION_DESCRIPTION,
+  alternates: {
+    canonical: "/collection",
+  },
+  openGraph: {
+    type: "website",
+    url: absoluteUrl("/collection"),
+    title: "All Products | TAQWA",
+    description: COLLECTION_DESCRIPTION,
+    images: [{ url: absoluteUrl("/bg.jpg"), width: 1376, height: 768 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "All Products | TAQWA",
+    description: COLLECTION_DESCRIPTION,
+    images: [absoluteUrl("/bg.jpg")],
+  },
 };
 
 /**
@@ -55,8 +74,26 @@ export default async function CollectionPage({ searchParams }) {
   const products = data?.products ?? [];
   const sections = groupByCategory(products);
 
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "All Products",
+        item: absoluteUrl("/collection"),
+      },
+    ],
+  };
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <div className="max-w-2xl">
         <p className="text-[0.68rem] font-semibold uppercase tracking-[0.4em] text-gold">
           Collection

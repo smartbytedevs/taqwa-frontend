@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Price } from "./price";
 import { ProductImage } from "./product-image";
 import { ArrowRightIcon, CloseIcon, SearchIcon } from "./icons";
@@ -122,47 +123,60 @@ export function SearchBar({ className = "" }) {
         </button>
       </div>
 
-      {open ? (
-        <div className="fixed inset-0 z-50">
-          <div
-            className="absolute inset-0 bg-ink/30 backdrop-blur-sm"
-            onClick={closeSearch}
-            aria-hidden="true"
-          />
-          <div className="relative mx-auto mt-16 w-[calc(100%-2rem)] max-w-2xl sm:mt-24">
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-label="Search products"
-              className="overflow-hidden rounded-2xl bg-cream shadow-2xl ring-1 ring-sand"
-            >
-              <div className="flex items-center gap-3 border-b border-sand px-5 py-4">
-                <SearchIcon className="h-5 w-5 shrink-0 text-muted" />
-                <input
-                  ref={inputRef}
-                  autoFocus
-                  type="text"
-                  enterKeyHint="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Search the collection…"
+      {open
+        ? createPortal(
+            <div className="fixed inset-0 z-50" onClick={closeSearch}>
+              <div
+                className="absolute inset-0 bg-ink/30 backdrop-blur-sm"
+                aria-hidden="true"
+              />
+              <div className="relative mx-auto mt-16 w-[calc(100%-2rem)] max-w-2xl sm:mt-24">
+                <div
+                  role="dialog"
+                  aria-modal="true"
                   aria-label="Search products"
-                  className="w-full bg-transparent text-base text-ink placeholder:text-muted focus-visible:outline-none"
-                />
-                {query ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuery("");
-                      inputRef.current?.focus();
-                    }}
-                    aria-label="Clear search"
-                    className="rounded-full p-1 text-muted transition-colors hover:bg-sand hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
-                  >
-                    <CloseIcon className="h-4 w-4" />
-                  </button>
-                ) : null}
-              </div>
+                  onClick={(event) => event.stopPropagation()}
+                  className="overflow-hidden rounded-2xl bg-cream shadow-2xl ring-1 ring-sand"
+                >
+                  <div className="flex items-center gap-3 border-b border-sand px-5 py-4">
+                    <SearchIcon className="h-5 w-5 shrink-0 text-muted" />
+                    <input
+                      ref={inputRef}
+                      autoFocus
+                      type="text"
+                      enterKeyHint="search"
+                      value={query}
+                      onChange={(event) => setQuery(event.target.value)}
+                      placeholder="Search the collection…"
+                      aria-label="Search products"
+                      className="w-full bg-transparent text-base text-ink placeholder:text-muted focus-visible:outline-none"
+                    />
+                    {query ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setQuery("");
+                          inputRef.current?.focus();
+                        }}
+                        aria-label="Clear search"
+                        className="rounded-full p-1 text-muted transition-colors hover:bg-sand hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
+                      >
+                        <CloseIcon className="h-4 w-4" />
+                      </button>
+                    ) : null}
+                    <span
+                      className="h-5 w-px shrink-0 bg-sand"
+                      aria-hidden="true"
+                    />
+                    <button
+                      type="button"
+                      onClick={closeSearch}
+                      aria-label="Close search"
+                      className="rounded-full p-1 text-muted transition-colors hover:bg-sand hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
+                    >
+                      <CloseIcon className="h-4 w-4" />
+                    </button>
+                  </div>
 
               <div className="max-h-[60vh] overflow-y-auto p-2">
                 {status === "loading" ? (
@@ -262,11 +276,13 @@ export function SearchBar({ className = "" }) {
                     </Link>
                   </div>
                 )}
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      ) : null}
+          </div>,
+            document.body
+          )
+        : null}
     </>
   );
 }

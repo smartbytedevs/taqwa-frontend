@@ -8,6 +8,8 @@ import { ProductRow } from "./_components/product-row";
 import { SectionHeading } from "./_components/section-heading";
 import { NewsletterForm } from "./_components/newsletter-form";
 import { HeroCarousel } from "./_components/hero-carousel";
+import { ReviewsSection } from "./_components/reviews-section";
+import { VideoSection } from "./_components/video-section";
 import {
   ArrowRightIcon,
   GemIcon,
@@ -18,14 +20,42 @@ import {
 import {
   fetchCategories,
   fetchProducts,
+  fetchRecentReviews,
 } from "./lib/catalog-data";
+import { getVideoFiles } from "./lib/video-files";
+import { SITE_URL, absoluteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
+const HOMEPAGE_DESCRIPTION =
+  "TAQWA — a curated collection of timeless abayas, soft drapes and elegant everyday wear for the modern woman.";
+
 export const metadata = {
   title: "Timeless modest fashion — premium abayas & everyday wear",
-  description:
-    "TAQWA — a curated collection of timeless abayas, soft drapes and elegant everyday wear for the modern woman.",
+  description: HOMEPAGE_DESCRIPTION,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    url: absoluteUrl("/"),
+    title: "Timeless Modest Fashion — Premium Abayas & Everyday Wear | TAQWA",
+    description: HOMEPAGE_DESCRIPTION,
+    images: [
+      {
+        url: absoluteUrl("/bg.jpg"),
+        width: 1376,
+        height: 768,
+        alt: "TAQWA modest fashion",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Timeless Modest Fashion — Premium Abayas & Everyday Wear | TAQWA",
+    description: HOMEPAGE_DESCRIPTION,
+    images: [absoluteUrl("/bg.jpg")],
+  },
 };
 
 const VALUE_PROPS = [
@@ -62,6 +92,82 @@ const BANNER_EXTENSIONS = new Set([
   ".svg",
 ]);
 
+/**
+ * Per-slide campaign copy, keyed by the exact banner filename. Each entry
+ * drives the eyebrow, headline (with an optional gold accent word), supporting
+ * description and the Shop Now / secondary CTAs for that slide. Editing this
+ * map rewrites a banner's message without touching its image; banners without
+ * an entry fall back to generic editorial copy.
+ */
+const BANNER_COPY = {
+  "WhatsApp Image 2026-08-15 at 19.39.57.jpeg": {
+    eyebrow: "The Modest Edit",
+    headline: "Softness, in its quietest form",
+    highlight: "quietest",
+    description:
+      "Fluid abayas and gentle drapes in warm neutrals — the everyday staples of a considered wardrobe.",
+    primaryLabel: "Shop abayas",
+    primaryHref: "/categories/abaya",
+    secondaryLabel: "View the collection",
+    secondaryHref: "/collection",
+  },
+  "WhatsApp Image 2026-08-15 at 19.39.57 (1).jpeg": {
+    eyebrow: "Zilbab",
+    headline: "The statement layer",
+    highlight: "statement",
+    description:
+      "Structured, modest, unmistakable — zilbabs designed to carry you through the day with ease.",
+    primaryLabel: "Shop zilbabs",
+    primaryHref: "/categories/zilbab",
+    secondaryLabel: "View the collection",
+    secondaryHref: "/collection",
+  },
+  "WhatsApp Image 2026-08-15 at 19.39.58.jpeg": {
+    eyebrow: "Everyday wear",
+    headline: "Made for the modern day",
+    highlight: "modern",
+    description:
+      "Breathable co-ords and soft layers for the woman who moves between many worlds.",
+    primaryLabel: "Shop co-ords",
+    primaryHref: "/categories/cy-co-ords",
+    secondaryLabel: "View the collection",
+    secondaryHref: "/collection",
+  },
+  "WhatsApp Image 2026-08-15 at 19.39.58 (1).jpeg": {
+    eyebrow: "The Eid Collection",
+    headline: "Grace, gathered for Eid",
+    highlight: "gathered",
+    description:
+      "Bold yet refined pieces to mark the celebration — cut for elegance, finished with care.",
+    primaryLabel: "Shop Eid looks",
+    primaryHref: "/collection",
+    secondaryLabel: "Browse zilabiya",
+    secondaryHref: "/categories/zilabiya",
+  },
+  "WhatsApp Image 2026-08-15 at 19.39.58 (2).jpeg": {
+    eyebrow: "Abaya",
+    headline: "The abaya, elevated",
+    highlight: "elevated",
+    description:
+      "A study in drape and fall — handpicked fabrics shaped into timeless, graceful lines.",
+    primaryLabel: "Shop abayas",
+    primaryHref: "/categories/abaya",
+    secondaryLabel: "View the collection",
+    secondaryHref: "/collection",
+  },
+  "WhatsApp Image 2026-08-15 at 19.39.58 (3).jpeg": {
+    eyebrow: "New arrivals",
+    headline: "What's new this season",
+    highlight: "new",
+    description:
+      "Fresh silhouettes have landed — discover the pieces everyone is reaching for first.",
+    primaryLabel: "Shop new arrivals",
+    primaryHref: "/collection",
+    secondaryLabel: "Browse all categories",
+    secondaryHref: "/collection",
+  },
+};
+
 function getBannerFiles() {
   if (!fs.existsSync(BANNER_DIR)) return [];
   return fs
@@ -71,20 +177,23 @@ function getBannerFiles() {
     .map((file) => ({
       id: `banner-${file}`,
       src: `/banner/${encodeURI(file)}`,
+      ...(BANNER_COPY[file] ?? {}),
     }));
 }
 
 async function loadHomeData() {
-  const [categories, featured, newArrivals] = await Promise.all([
+  const [categories, featured, newArrivals, reviews] = await Promise.all([
     fetchCategories().catch(() => []),
     fetchProducts({ featured: true, sort: "featured", limit: 4 }).catch(() => null),
     fetchProducts({ newArrival: true, sort: "newest", limit: 4 }).catch(() => null),
+    fetchRecentReviews({ limit: 6 }).catch(() => []),
   ]);
 
   return {
     categories,
     featured: featured?.products ?? [],
     newArrivals: newArrivals?.products ?? [],
+    reviews,
   };
 }
 
@@ -134,10 +243,40 @@ function ValueProps() {
 }
 
 export default async function HomePage() {
-  const { categories, featured, newArrivals } = await loadHomeData();
+  const { categories, featured, newArrivals, reviews } = await loadHomeData();
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: "TAQWA",
+        url: SITE_URL,
+        logo: absoluteUrl("/icon.svg"),
+        sameAs: [
+          "https://www.facebook.com/TaQwaCTG",
+          "https://www.instagram.com/taqwaofficialbd/",
+        ],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: "TAQWA",
+        inLanguage: "en",
+        publisher: { "@id": `${SITE_URL}/#organization` },
+      },
+    ],
+  };
 
   return (
     <>
+      <h1 className="sr-only">TAQWA — Timeless modest fashion</h1>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <HeroCarousel banners={getBannerFiles()} />
       {/* <ValueProps /> */}
 
@@ -172,6 +311,8 @@ export default async function HomePage() {
         </section>
       ) : null}
 
+      <VideoSection videos={getVideoFiles()} />
+
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         {newArrivals.length > 0 ? (
           <ProductRow
@@ -191,6 +332,7 @@ export default async function HomePage() {
         )}
       </section>
 
+      <ReviewsSection reviews={reviews} />
     </>
   );
 }

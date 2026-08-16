@@ -17,6 +17,10 @@ import { LogoutButton } from "./logout-button";
 
 export const metadata = {
   title: "Dashboard",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 const TOKEN_ERROR_MESSAGE =

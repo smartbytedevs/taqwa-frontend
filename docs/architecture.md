@@ -35,9 +35,9 @@ today.
 ```
 src/
 ├── app/
-│   ├── (public)/page.js          # Home page (public)
-│   ├── (auth)/login/page.js      # Sign in
-│   ├── (auth)/register/page.js   # Sign up
+│   ├── (storefront)/page.js          # Home page (public)
+│   ├── (storefront)/login/page.js    # Sign in
+│   ├── (storefront)/register/page.js # Sign up
 │   ├── (dashboard)/dashboard/    # Customer dashboard (session-gated)
 │   ├── (admin)/admin/            # Admin area (role-gated)
 │   ├── api/auth/[...all]/route.js   # Better Auth endpoints
@@ -63,8 +63,9 @@ src/
 
 ## Route groups
 
-- **`(public)`** — the landing page (`/`). No auth.
-- **`(auth)`** — `/login`, `/register`. Unauthenticated flows.
+- **`(storefront)`** — the public storefront: home (`/`), sign-in (`/login`),
+  and sign-up (`/register`). Wraps pages in the storefront header/footer,
+  cart + wishlist providers, and the page transition.
 - **`(dashboard)`** — `/dashboard`. Server component checks the Better Auth
   session (`auth.api.getSession`) and redirects to `/login` when absent. It
   also fetches `GET /api/v1/me` (with the server-minted JWT) and renders the

@@ -98,3 +98,42 @@ export async function fetchProductReviews(productId) {
     },
   };
 }
+
+/**
+ * Gather a representative selection of the most recent approved reviews for
+ * the homepage testimonials. Fetches the newest products and merges their
+ * approved reviews (the backend reviews endpoint only returns approved ones),
+ * tagging each with the product it belongs to for the card's product link.
+ * Fails soft: any product whose review fetch errors is skipped rather than
+ * taking down the section.
+ */
+export async function fetchRecentReviews({ limit = 6 } = {}) {
+  const payload = await apiClient.get(
+    `/products${query({ sort: "newest", limit: 8 })}`
+  );
+  const products = payload?.data?.products ?? [];
+  if (products.length === 0) return [];
+
+  const perProduct = await Promise.all(
+    products.map(async (product) => {
+      try {
+        const rv = await apiClient.get(
+          `/products/${encodeURIComponent(product.id)}/reviews`
+        );
+        const list = Array.isArray(rv?.data?.reviews) ? rv.data.reviews : [];
+        return list.map((review) => ({
+          ...review,
+          productName: product.name,
+          productSlug: product.slug,
+        }));
+      } catch {
+        return [];
+      }
+    })
+  );
+
+  return perProduct
+    .flat()
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    .slice(0, limit);
+}

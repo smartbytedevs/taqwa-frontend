@@ -1,6 +1,5 @@
 "use client";
 
-import { AuthBackground } from "./auth-background";
 import { Medallion, Divider } from "./floral-art";
 
 /**
@@ -11,13 +10,16 @@ import { Medallion, Divider } from "./floral-art";
  * Tablet / mobile: single column; the brand panel is hidden and the card
  * carries the ABAYA wordmark in its header.
  *
+ * The shell is transparent so the site-wide backdrop (the photo painted on
+ * `body::before`) shows through, keeping the auth pages visually consistent
+ * with the rest of the storefront.
+ *
  * Entrance animation is a plain CSS fade (hydration-safe). Reduced-motion
  * preferences are intentionally ignored so it always plays.
  */
 export function AuthShell({ children }) {
   return (
-    <main className="relative flex min-h-dvh flex-col overflow-hidden bg-sand">
-      <AuthBackground />
+    <main className="relative flex min-h-dvh flex-col overflow-hidden">
       <div className="relative z-10 flex flex-1 flex-col">
         <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center gap-12 px-5 py-12 sm:px-8 lg:grid lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-16 lg:px-12 lg:py-16">
           <BrandPanel />

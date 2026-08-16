@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useCart } from "./cart-context";
-import { CloseIcon, MinusIcon, PlusIcon } from "./icons";
+import { CloseIcon, MinusIcon, PlusIcon, TrashIcon } from "./icons";
 import { formatMinorUnits } from "@/lib/utils";
 
 function LineImage({ src, alt }) {
@@ -182,10 +182,10 @@ export function CartDrawer() {
                           <button
                             type="button"
                             onClick={() => removeItem(item.key)}
-                            aria-label={`Remove ${item.name}`}
-                            className="rounded-full p-1 text-muted transition-colors hover:bg-sand hover:text-ink"
+                            aria-label={`Remove ${item.name} from bag`}
+                            className="rounded-full p-1 text-muted transition-colors hover:bg-sand hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
                           >
-                            <CloseIcon className="h-4 w-4" />
+                            <TrashIcon className="h-4 w-4" />
                           </button>
                         </div>
                         <div className="mt-auto flex items-center justify-between pt-3">

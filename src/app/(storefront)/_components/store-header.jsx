@@ -5,6 +5,7 @@ import { CartButton } from "./cart-button";
 import { MobileMenu } from "./mobile-menu";
 import { SearchBar } from "./search-bar";
 import { TruckIcon, UserIcon } from "./icons";
+import { WishlistButton } from "./wishlist-button";
 
 /**
  * Storefront header: announcement bar, wordmark + utility icons, and a
@@ -23,7 +24,7 @@ export async function StoreHeader({ categories }) {
   const accountLabel = session?.user ? "Account" : "Sign in";
 
   return (
-    <header className="sticky top-0 z-30 bg-[#f1f0dc] backdrop-blur pb-2">
+    <header className="sticky top-0 z-30 border-b border-ink/[0.06] bg-ivory shadow-[0_12px_32px_-20px_rgba(43,38,32,0.18)] backdrop-blur-2xl">
       <div className="bg-ink px-4 py-2 text-center">
         <p className="text-[0.68rem] font-medium uppercase tracking-[0.28em] text-cream/90">
           Free delivery on orders over ৳2,000 — nationwide
@@ -63,11 +64,12 @@ export async function StoreHeader({ categories }) {
             <UserIcon />
             <span className="hidden sm:inline">{accountLabel}</span>
           </Link>
+          <WishlistButton />
           <CartButton />
         </div>
       </div>
 
-      <nav className="hidden border-t border-sand lg:block" aria-label="Shop">
+      <nav className="hidden border-t border-ink/5 lg:block" aria-label="Shop">
         <div className="mx-auto flex max-w-7xl items-center gap-7 px-6">
           <Link
             href="/collection"

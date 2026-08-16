@@ -8,6 +8,14 @@ import { AccountNav } from "./_components/account-nav";
  * sent to the sign-in page before any account route renders. The nav rail is
  * shared by every account page (Overview / My orders / Profile / Sign out).
  */
+export const metadata = {
+  title: "My Account",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
+
 export default async function AccountLayout({ children }) {
   const session = await auth.api.getSession({ headers: await headers() });
 

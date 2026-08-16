@@ -32,20 +32,32 @@ function readStoredWishlist() {
  */
 export function WishlistProvider({ children }) {
   const [ids, setIds] = useState([]);
+  const [isOpen, setIsOpen] = useState(false);
+  // Set once hydration has read localStorage; until then persistence is
+  // skipped so the empty initial state can never clobber the saved list.
+  const [hydrated, setHydrated] = useState(false);
 
   // Hydrate after the first paint (matches the cart context's local-first
-  // hydration pattern so SSR and client markup agree).
+  // hydration pattern so SSR and client markup agree). Persistence waits for
+  // this to finish — writing on mount would overwrite the stored wishlist
+  // with `[]` before the saved ids load, wiping it on every refresh.
   useEffect(() => {
-    queueMicrotask(() => setIds(readStoredWishlist()));
+    queueMicrotask(() => {
+      setIds(readStoredWishlist());
+      setHydrated(true);
+    });
   }, []);
 
   useEffect(() => {
+    if (!hydrated) {
+      return;
+    }
     try {
       window.localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(ids));
     } catch {
       // Storage unavailable — the wishlist still works in-memory.
     }
-  }, [ids]);
+  }, [ids, hydrated]);
 
   const isSaved = useCallback((id) => ids.includes(id), [ids]);
 
@@ -55,7 +67,13 @@ export function WishlistProvider({ children }) {
     );
   }, []);
 
-  const value = useMemo(() => ({ ids, isSaved, toggle }), [ids, isSaved, toggle]);
+  const openWishlist = useCallback(() => setIsOpen(true), []);
+  const closeWishlist = useCallback(() => setIsOpen(false), []);
+
+  const value = useMemo(
+    () => ({ ids, isSaved, toggle, isOpen, openWishlist, closeWishlist }),
+    [ids, isSaved, toggle, isOpen, openWishlist, closeWishlist]
+  );
 
   return <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>;
 }

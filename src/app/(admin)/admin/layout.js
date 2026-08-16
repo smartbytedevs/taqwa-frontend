@@ -3,6 +3,14 @@ import { AdminShell } from "./components/admin-shell";
 import { AccessDenied } from "./components/access-denied";
 import { AdminGateError } from "./components/gate-error";
 
+export const metadata = {
+  title: "Admin",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
+
 export default async function AdminLayout({ children }) {
   const access = await getAdminAccess();
 

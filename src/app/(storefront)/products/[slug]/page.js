@@ -8,6 +8,7 @@ import { EmptyState } from "../../_components/empty-state";
 import { Reveal } from "../../_components/reveal";
 import { ChevronRightIcon, GemIcon, StarIcon } from "../../_components/icons";
 import { formatDate } from "@/lib/utils";
+import { absoluteUrl, absoluteImageUrls } from "@/lib/seo";
 import {
   fetchProductBySlug,
   fetchProductReviews,
@@ -20,12 +21,30 @@ export async function generateMetadata({ params }) {
   try {
     const product = await fetchProductBySlug(slug);
     if (product) {
+      const description =
+        typeof product.description === "string"
+          ? product.description.slice(0, 155)
+          : `Shop ${product.name} at TAQWA.`;
+      const ogImage = product.images?.[0]?.url || "/bg.jpg";
       return {
         title: product.name,
-        description:
-          typeof product.description === "string"
-            ? product.description.slice(0, 155)
-            : `Shop ${product.name} at TAQWA.`,
+        description,
+        alternates: {
+          canonical: `/products/${product.slug}`,
+        },
+        openGraph: {
+          type: "product",
+          url: absoluteUrl(`/products/${product.slug}`),
+          title: `${product.name} | TAQWA`,
+          description,
+          images: [absoluteUrl(ogImage)],
+        },
+        twitter: {
+          card: "summary_large_image",
+          title: `${product.name} | TAQWA`,
+          description,
+          images: [absoluteUrl(ogImage)],
+        },
       };
     }
   } catch {
@@ -330,8 +349,89 @@ export default async function ProductPage({ params }) {
     notFound();
   }
 
+  const activeVariants = (product.variants || []).filter((v) => v.isActive);
+  const hasVariants = (product.variants || []).length > 0;
+  const inStock =
+    product.isActive !== false && (!hasVariants || activeVariants.length > 0);
+  const priceMinor =
+    product.effectiveSellingPrice ?? product.sellingPrice;
+  const sku = activeVariants.map((v) => v.sku).find(Boolean);
+
+  const productUrl = absoluteUrl(`/products/${product.slug}`);
+
+  const breadcrumbItems = [
+    { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+    { "@type": "ListItem", position: 2, name: "All Products", item: absoluteUrl("/collection") },
+  ];
+  if (product.category?.name) {
+    breadcrumbItems.push({
+      "@type": "ListItem",
+      position: 3,
+      name: product.category.name,
+      item: product.category.slug
+        ? absoluteUrl(`/categories/${product.category.slug}`)
+        : undefined,
+    });
+  }
+  breadcrumbItems.push({
+    "@type": "ListItem",
+    position: breadcrumbItems.length + 1,
+    name: product.name,
+    item: productUrl,
+  });
+
+  const reviewData = await fetchProductReviews(product.id).catch(() => null);
+  const aggregateRating =
+    reviewData?.summary?.totalReviews > 0 &&
+    Number.isFinite(reviewData.summary.averageRating)
+      ? {
+          "@type": "AggregateRating",
+          ratingValue: reviewData.summary.averageRating,
+          reviewCount: reviewData.summary.totalReviews,
+          bestRating: 5,
+          worstRating: 1,
+        }
+      : undefined;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: breadcrumbItems,
+      },
+      {
+        "@type": "Product",
+        "@id": `${productUrl}#product`,
+        name: product.name,
+        image: absoluteImageUrls((product.images || []).map((img) => img.url)),
+        description:
+          typeof product.description === "string"
+            ? product.description
+            : undefined,
+        category: product.category?.name,
+        ...(sku ? { sku } : {}),
+        ...(aggregateRating ? { aggregateRating } : {}),
+        offers: {
+          "@type": "Offer",
+          url: productUrl,
+          priceCurrency: "BDT",
+          price: Number.isFinite(priceMinor) ? priceMinor / 100 : undefined,
+          availability: inStock
+            ? "https://schema.org/InStock"
+            : "https://schema.org/OutOfStock",
+          itemCondition: "https://schema.org/NewCondition",
+        },
+      },
+    ],
+  };
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:py-14">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Reveal y={12}>
         <nav aria-label="Breadcrumb" className="text-xs text-muted">
           <ol className="flex flex-wrap items-center gap-1.5">
