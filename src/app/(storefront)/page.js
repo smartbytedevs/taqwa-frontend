@@ -192,22 +192,6 @@ export default async function HomePage() {
         )}
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <div className="rounded-3xl bg-sand px-6 py-16 text-center sm:px-12">
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.4em] text-gold">
-            The TAQWA list
-          </p>
-          <h2 className="mx-auto mt-4 max-w-md font-display text-3xl leading-snug text-ink">
-            New drops, styling notes, quiet-launch offers
-          </h2>
-          <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-muted">
-            Join the list and be the first to know when new pieces arrive.
-          </p>
-          <div className="mx-auto mt-8 max-w-md">
-            <NewsletterForm />
-          </div>
-        </div>
-      </section>
     </>
   );
 }

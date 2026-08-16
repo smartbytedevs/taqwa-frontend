@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { motion } from "motion/react";
 import { getAdminShipments } from "@/lib/api/courier-shipments";
 import { safeMessage } from "@/lib/api/http";
 import { COURIER_STATUS_OPTIONS, courierStatusMeta } from "../../components/status-meta";
@@ -119,7 +119,6 @@ export function AdminCourier() {
   const isSearching = query !== "";
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className="space-y-6">
         <div className="rounded-2xl border border-gold-soft/70 bg-cream p-4">
           <div className="flex flex-wrap items-end gap-3">
@@ -227,6 +226,5 @@ export function AdminCourier() {
           </motion.div>
         ) : null}
       </div>
-    </MotionConfig>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { Package, Plus, RefreshCw, Search, SearchX, X } from "lucide-react";
 import { getProducts, updateProduct } from "@/lib/api/products";
 import { getCategories } from "@/lib/api/categories";
@@ -222,7 +222,6 @@ export function AdminProducts() {
     : pagination?.total ?? products.length;
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className="space-y-6">
         {/* Toolbar */}
         <div className="rounded-2xl border border-gold-soft/70 bg-cream/95 p-4 shadow-[0_2px_18px_-16px_rgba(43,38,32,0.35)] sm:p-5">
@@ -436,7 +435,6 @@ export function AdminProducts() {
           </ConfirmDialog>
         ) : null}
       </div>
-    </MotionConfig>
   );
 }
 

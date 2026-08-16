@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { motion } from "motion/react";
 import { getMyOrder } from "@/lib/api/orders";
 import { getMyPayment } from "@/lib/api/payments";
 import { safeMessage } from "@/lib/api/http";
@@ -252,7 +252,6 @@ export function OrderDetail({ orderId }) {
   const history = Array.isArray(order.statusHistory) ? order.statusHistory : [];
 
   return (
-    <MotionConfig reducedMotion="user">
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -440,6 +439,5 @@ export function OrderDetail({ orderId }) {
           )}
         </SectionCard>
       </motion.div>
-    </MotionConfig>
   );
 }

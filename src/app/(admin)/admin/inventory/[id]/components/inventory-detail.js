@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { motion } from "motion/react";
 import { getInventoryByVariant, getInventoryMovements } from "@/lib/api/inventory";
 import { getOutlets } from "@/lib/api/outlets";
 import { safeMessage } from "@/lib/api/http";
@@ -214,7 +214,6 @@ export function InventoryDetail({ variantId }) {
       : shortId(inventory.outletId);
 
   return (
-    <MotionConfig reducedMotion="user">
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -333,6 +332,5 @@ export function InventoryDetail({ variantId }) {
           </div>
         </section>
       </motion.div>
-    </MotionConfig>
   );
 }

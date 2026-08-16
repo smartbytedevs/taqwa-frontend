@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { ArrowRightLeft, RefreshCw, Search, SearchX, X } from "lucide-react";
 import { getInventory } from "@/lib/api/inventory";
 import { getProduct, getProducts } from "@/lib/api/products";
@@ -244,7 +244,6 @@ export function AdminTransfers() {
     : rows.length;
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className="space-y-6">
         <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-gold-soft/70 bg-cream/95 p-4 shadow-[0_2px_18px_-16px_rgba(43,38,32,0.35)] sm:p-5">
           <div className="relative min-w-[220px] flex-1">
@@ -363,7 +362,6 @@ export function AdminTransfers() {
           </motion.div>
         ) : null}
       </div>
-    </MotionConfig>
   );
 }
 

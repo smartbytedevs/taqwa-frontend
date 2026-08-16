@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { getAdminNotifications } from "@/lib/api/notifications";
 import { safeMessage } from "@/lib/api/http";
 import { formatDate } from "@/lib/utils";
@@ -210,7 +210,6 @@ export function AdminNotificationBell() {
   }
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className="relative" ref={wrapRef}>
         <motion.button
           type="button"
@@ -360,7 +359,6 @@ export function AdminNotificationBell() {
           ) : null}
         </AnimatePresence>
       </div>
-    </MotionConfig>
   );
 }
 

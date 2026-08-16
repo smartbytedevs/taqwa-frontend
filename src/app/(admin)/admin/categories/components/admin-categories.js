@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { RefreshCw, Search, SearchX, Tags, X } from "lucide-react";
 import { getCategories, updateCategory } from "@/lib/api/categories";
 import { safeMessage } from "@/lib/api/http";
@@ -152,7 +152,6 @@ export function AdminCategories() {
   const { status, message, categories } = fetchState;
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className="space-y-6">
         {/* Toolbar */}
         <div className="rounded-2xl border border-gold-soft/70 bg-cream/95 p-4 shadow-[0_2px_18px_-16px_rgba(43,38,32,0.35)] sm:p-5">
@@ -324,7 +323,6 @@ export function AdminCategories() {
           </ConfirmDialog>
         ) : null}
       </div>
-    </MotionConfig>
   );
 }
 

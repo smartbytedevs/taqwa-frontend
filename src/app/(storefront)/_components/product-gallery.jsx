@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { motion } from "motion/react";
 import { ProductImage } from "./product-image";
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -28,7 +28,6 @@ export function ProductGallery({ images, name }) {
   const current = list[Math.min(active, list.length - 1)];
 
   return (
-    <MotionConfig reducedMotion="user">
       <div>
         <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-sand">
           <motion.div
@@ -67,6 +66,5 @@ export function ProductGallery({ images, name }) {
           </div>
         ) : null}
       </div>
-    </MotionConfig>
   );
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { motion } from "motion/react";
 import { getAdminShipment } from "@/lib/api/courier-shipments";
 import { safeMessage } from "@/lib/api/http";
 import { formatDateTime, formatMinorUnits } from "@/lib/utils";
@@ -128,7 +128,6 @@ export function ShipmentDetail({ shipmentId }) {
   const history = Array.isArray(shipment.statusHistory) ? shipment.statusHistory : [];
 
   return (
-    <MotionConfig reducedMotion="user">
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -288,6 +287,5 @@ export function ShipmentDetail({ shipmentId }) {
           )}
         </SectionCard>
       </motion.div>
-    </MotionConfig>
   );
 }

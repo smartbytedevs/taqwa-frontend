@@ -61,7 +61,8 @@ body {
  * These are plain CSS animations (not Motion) so the server-rendered HTML and
  * the client's first hydration render are always identical — no element is
  * added/removed and no inline style depends on a client-only media query.
- * Reduced-motion users get every animation disabled via the media query below.
+ * Taqwa's animations are designed to play identically on every device, so
+ * OS/browser reduced-motion preferences are intentionally ignored.
  */
 @keyframes auth-fade {
   from {
@@ -177,7 +178,8 @@ html.taqwa-intro-seen [data-taqwa-intro] {
  * Pure CSS so the first paint is the designed intro with zero dependency on
  * hydration. The sheet itself is solid from frame one (bg-ink, no fade); only
  * the wordmark, flourish, tagline and medallion rise/fade in on a restrained
- * stagger. Disabled for reduced-motion users via the media query below.
+ * stagger. The entrance always plays — reduced-motion preferences are
+ * intentionally ignored so the splash is identical on every device.
  */
 @keyframes intro-rise {
   from {
@@ -227,71 +229,98 @@ html.taqwa-intro-seen [data-taqwa-intro] {
 }
 
 /*
- * Route loading state.
+ * Taqwa loader — route/navigation loading state.
  *
- * Quiet brand wordmark + gold hairline shown by the root loading boundary while
- * a route streams its data. Restrained by design — no spinner — and hidden
- * beneath the solid intro sheet during the initial visit, so it never competes
- * with the BrandIntro. Disabled for reduced-motion users via the media query
- * below.
+ * The single, brand-consistent loading system used by every App Router loading
+ * boundary (root, storefront, account and admin). A restrained editorial
+ * brand moment: a fine gold ring draws itself closed around the TAQWA mark,
+ * the mark settles in with a soft rise and then breathes gently while a thin
+ * gold progress light sweeps along a hairline track beneath it, punctuated by
+ * a slow-turning diamond. Pure CSS so the streaming fallback needs no
+ * JavaScript and hydrates identically.
+ *
+ * Deliberately separate from the BrandIntro — this loader never replays the
+ * intro, and it is hidden beneath the solid intro sheet on the initial visit
+ * (the intro sits at z-100) so it never competes with it.
+ *
+ * Reduced-motion preferences are intentionally ignored: Taqwa's loading
+ * animation always plays the same on every device.
  */
-@keyframes loader-breathe {
+@keyframes taqwa-loader-ring-draw {
+  from {
+    stroke-dashoffset: 360;
+    opacity: 0.25;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0.9;
+  }
+}
+
+@keyframes taqwa-loader-mark-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes taqwa-loader-breathe {
   0%,
   100% {
-    opacity: 0.35;
+    opacity: 0.55;
   }
   50% {
     opacity: 1;
   }
 }
 
-@keyframes loader-line {
+@keyframes taqwa-loader-sweep {
   0% {
-    transform: scaleX(0.4);
-    opacity: 0.4;
-  }
-  50% {
-    transform: scaleX(1);
-    opacity: 1;
+    transform: translateX(-100%);
   }
   100% {
-    transform: scaleX(0.4);
-    opacity: 0.4;
+    transform: translateX(300%);
   }
 }
 
-.loading-wordmark {
-  animation: loader-breathe 2.4s ease-in-out infinite;
-}
-
-.loading-line {
-  transform-origin: center;
-  animation: loader-line 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .auth-fade,
-  .auth-rise,
-  .auth-float,
-  .auth-sway,
-  .auth-spin-slow,
-  .auth-stagger > *,
-  .skeleton-shimmer,
-  .hero-zoom,
-  .intro-wordmark,
-  .intro-divider,
-  .intro-tagline,
-  .intro-medallion,
-  .loading-wordmark,
-  .loading-line {
-    animation: none;
+@keyframes taqwa-loader-diamond {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: rotate(45deg) scale(0.8);
   }
+  50% {
+    opacity: 1;
+    transform: rotate(45deg) scale(1);
+  }
+}
+
+.taqwa-loader-ring-circle {
+  stroke-dasharray: 360;
+  animation: taqwa-loader-ring-draw 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+}
+
+.taqwa-loader-mark {
+  animation:
+    taqwa-loader-mark-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both,
+    taqwa-loader-breathe 2.8s ease-in-out 0.9s infinite;
+}
+
+.taqwa-loader-progress {
+  animation: taqwa-loader-sweep 2.4s cubic-bezier(0.65, 0, 0.35, 1) 0.3s infinite;
+}
+
+.taqwa-loader-diamond {
+  animation: taqwa-loader-diamond 2.2s ease-in-out 0.6s infinite;
 }
 
 /*
  * Skeleton shimmer used by the admin loading states. A soft gold-tinted
- * highlight sweeps across the surface; disabled for reduced-motion users via
- * the media query above.
+ * highlight sweeps across the surface.
  */
 @keyframes shimmer {
   0% {
@@ -315,8 +344,7 @@ html.taqwa-intro-seen [data-taqwa-intro] {
 
 /*
  * Hero carousel Ken Burns drift. The active poster breathes from a subtle
- * crop to full frame while the slide crossfades; disabled for reduced-motion
- * users via the media query above.
+ * crop to full frame while the slide crossfades.
  */
 @keyframes hero-zoom {
   from {

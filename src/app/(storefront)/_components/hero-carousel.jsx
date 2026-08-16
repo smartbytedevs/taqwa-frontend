@@ -2,17 +2,12 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
 
 const AUTOPLAY_MS = 5500;
 const SWIPE_THRESHOLD = 48;
 const EASE = [0.22, 1, 0.36, 1];
-
-function prefersReducedMotion() {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
 
 /**
  * Storefront hero — full-width promotional poster carousel.
@@ -23,9 +18,9 @@ function prefersReducedMotion() {
  * /public/banner is all it takes to add a slide. Each image is a
  * self-contained campaign (the artwork carries the message — no overlays).
  * Posters keep their native 11:6 ratio so banners are never cropped on any
- * screen size. Auto-advances every ~5.5s (pausing only when the tab is hidden
- * or the user prefers reduced motion) and supports arrows, dots, keyboard and
- * swipe navigation with a soft premium crossfade and slow Ken Burns drift.
+ * screen size. Auto-advances every ~5.5s (pausing only when the tab is hidden)
+ * and supports arrows, dots, keyboard and swipe navigation with a soft premium
+ * crossfade and slow Ken Burns drift.
  */
 export function HeroCarousel({ banners = [] }) {
   const list = banners;
@@ -48,7 +43,6 @@ export function HeroCarousel({ banners = [] }) {
   );
 
   useEffect(() => {
-    if (prefersReducedMotion()) return undefined;
     let id = window.setInterval(() => step(1), AUTOPLAY_MS);
     const stop = () => window.clearInterval(id);
     const restart = () => {
@@ -87,16 +81,15 @@ export function HeroCarousel({ banners = [] }) {
   if (count === 0) return null;
 
   return (
-    <MotionConfig reducedMotion="user">
-      <section
-        aria-label="Promotional banners"
-        aria-roledescription="carousel"
-        tabIndex={0}
-        onKeyDown={handleKeyDown}
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-        className="relative w-full overflow-hidden bg-sand focus-visible:outline-none"
-      >
+    <section
+      aria-label="Promotional banners"
+      aria-roledescription="carousel"
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      className="relative w-full overflow-hidden bg-sand focus-visible:outline-none"
+    >
         <div className="relative mx-auto aspect-[11/6] w-full max-w-[1600px]">
           <div className="absolute inset-0">
             <AnimatePresence initial={false}>
@@ -156,6 +149,5 @@ export function HeroCarousel({ banners = [] }) {
           </div>
         </div>
       </section>
-    </MotionConfig>
   );
 }

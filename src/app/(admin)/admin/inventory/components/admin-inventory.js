@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { Boxes, RefreshCw, Search, SearchX, X } from "lucide-react";
 import { getInventory, getLowStock } from "@/lib/api/inventory";
 import { getOutlets } from "@/lib/api/outlets";
@@ -334,7 +334,6 @@ export function AdminInventory() {
       : pagination?.total ?? inventory.length;
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className="space-y-6">
         <div className="rounded-2xl border border-gold-soft/70 bg-cream/95 p-4 shadow-[0_2px_18px_-16px_rgba(43,38,32,0.35)] sm:p-5">
           <div className="relative">
@@ -495,7 +494,6 @@ export function AdminInventory() {
           </motion.div>
         ) : null}
       </div>
-    </MotionConfig>
   );
 }
 

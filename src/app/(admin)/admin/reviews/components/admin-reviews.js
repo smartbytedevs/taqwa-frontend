@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { motion } from "motion/react";
 import { getAdminReviews } from "@/lib/api/reviews";
 import { safeMessage } from "@/lib/api/http";
 import {
@@ -124,7 +124,6 @@ export function AdminReviews() {
   const isSearching = query !== "";
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className="space-y-6">
         <div className="rounded-2xl border border-gold-soft/70 bg-cream p-4">
           <div className="flex flex-wrap items-end gap-3">
@@ -230,6 +229,5 @@ export function AdminReviews() {
           </motion.div>
         ) : null}
       </div>
-    </MotionConfig>
   );
 }

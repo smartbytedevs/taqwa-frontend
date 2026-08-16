@@ -61,24 +61,12 @@ export function StoreFooter({ categories }) {
             </li>
           </ul>
         </div>
-
-        <div>
-          <h3 className="text-xs font-semibold uppercase tracking-[0.28em] text-gold">
-            Stay in touch
-          </h3>
-          <p className="mt-4 text-sm leading-relaxed text-muted">
-            New drops, styling notes and quiet-launch offers.
-          </p>
-          <div className="mt-4">
-            <NewsletterForm />
-          </div>
-        </div>
       </div>
 
       <div className="border-t border-sand">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-muted sm:flex-row sm:px-6">
           <p>© {new Date().getFullYear()} TAQWA. All rights reserved.</p>
-          <p>Dhaka, Bangladesh · hello@taqwa.example</p>
+          <p>Chittagong, Bangladesh · ctgtaqwa@gmail.com</p>
         </div>
       </div>
     </footer>

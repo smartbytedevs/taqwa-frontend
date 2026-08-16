@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { motion } from "motion/react";
 import { getAdminExpenses } from "@/lib/api/expenses";
 import { safeMessage } from "@/lib/api/http";
 import { Pagination } from "../../components/pagination";
@@ -157,7 +157,6 @@ export function AdminExpenses() {
   const isSearching = query !== "";
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className="space-y-6">
         <div className="space-y-4 rounded-2xl border border-gold-soft/70 bg-cream p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -322,6 +321,5 @@ export function AdminExpenses() {
           </motion.div>
         ) : null}
       </div>
-    </MotionConfig>
   );
 }

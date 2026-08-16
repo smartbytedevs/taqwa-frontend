@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { motion } from "motion/react";
 import { getAdminReview } from "@/lib/api/reviews";
 import { safeMessage } from "@/lib/api/http";
 import { formatDateTime } from "@/lib/utils";
@@ -138,7 +138,6 @@ export function ReviewDetail({ reviewId }) {
   const history = Array.isArray(review.statusHistory) ? review.statusHistory : [];
 
   return (
-    <MotionConfig reducedMotion="user">
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -269,6 +268,5 @@ export function ReviewDetail({ reviewId }) {
           )}
         </SectionCard>
       </motion.div>
-    </MotionConfig>
   );
 }

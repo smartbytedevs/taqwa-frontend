@@ -227,8 +227,9 @@ The date range defaults to the backend's trailing 30-day window (no params);
 Today / Last 7 days compute explicit `dateFrom`/`dateTo`, and Custom posts a
 chosen range. Loading uses a skeleton, errors render the pre-mapped safe
 message with a retry action, and empty/zero periods show quiet empty states.
-Entrance animation is subtle Motion and disabled for reduced-motion users via
-`MotionConfig reducedMotion="user"`.
+Entrance animation is subtle Motion and always plays — reduced-motion
+preferences are intentionally ignored so it behaves identically on every
+device.
 
 Prior to this iteration the dashboard used `src/lib/admin-dashboard.js`
 (product/category/order/payment counts); that data layer and its components

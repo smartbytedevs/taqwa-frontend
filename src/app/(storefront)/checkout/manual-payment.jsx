@@ -186,9 +186,12 @@ export function AccountDetails({ method, className }) {
   const metadata = method?.metadata || {};
   const lines = [
     metadata.bankName
-      ? [metadata.bankName, metadata.branch].filter(Boolean).join(" · ")
+      ? [metadata.bankName, metadata.branch, metadata.district]
+          .filter(Boolean)
+          .join(" · ")
       : null,
     metadata.accountName ? `Account: ${metadata.accountName}` : null,
+    metadata.accountType ? `Account type: ${metadata.accountType}` : null,
     metadata.routingNumber ? `Routing: ${metadata.routingNumber}` : null,
   ].filter(Boolean);
 

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MotionConfig, motion } from "motion/react";
+import { motion } from "motion/react";
 import { authClient } from "@/lib/auth-client";
 import { checkoutOrder } from "@/lib/api/orders";
 import { getPaymentMethods } from "@/lib/api/payments";
@@ -36,6 +36,14 @@ const FIELD_LIMITS = {
   email: 254,
   notes: 1000,
 };
+
+// Mirrors backend order.constants.js (DELIVERY_ZONES + DELIVERY_FEES_MINOR_UNITS).
+// The customer picks the zone their address is in; the backend charges the
+// matching fee (minor units) server-side, never from the client.
+const DELIVERY_ZONE_OPTIONS = [
+  { value: "INSIDE_CHITTAGONG", label: "Inside Chittagong", feeMinorUnits: 8000 },
+  { value: "OUTSIDE_CHITTAGONG", label: "Outside Chittagong", feeMinorUnits: 15000 },
+];
 
 // Kept outside the component so the React Compiler's purity rule never sees an
 // impure call (Date.now / Math.random) during render analysis.
@@ -109,7 +117,6 @@ function OrderConfirmation({
   const effectiveMethod = needsManualPayment && manualMethod ? manualMethod : null;
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 lg:py-16">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -249,7 +256,6 @@ function OrderConfirmation({
           </div>
         </motion.div>
       </div>
-    </MotionConfig>
   );
 }
 
@@ -274,7 +280,7 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { data: session } = authClient.useSession();
   const isSignedIn = Boolean(session?.user);
-  const { items, ready, subtotalMinorUnits, forgetLocalCart, refresh, syncGuestCartForCheckout } =
+  const { items, ready, subtotalMinorUnits, forgetLocalCart, refresh, syncGuestCartForCheckout, restoreStashedCart } =
     useCart();
 
   const [placedOrder, setPlacedOrder] = useState(null);
@@ -282,6 +288,7 @@ export default function CheckoutPage() {
   const [methodsState, setMethodsState] = useState("loading");
   const [paymentMethod, setPaymentMethod] = useState("COD");
   const [selectedManualId, setSelectedManualId] = useState(null);
+  const [deliveryZone, setDeliveryZone] = useState("");
   const [paymentForm, setPaymentForm] = useState({ reference: "", notes: "" });
   const [proof, setProof] = useState(null);
   const [proofError, setProofError] = useState("");
@@ -330,6 +337,14 @@ export default function CheckoutPage() {
   const selectedManual = manualMethods.find((method) => method.id === selectedManualId) ?? null;
   const effectivePaymentMethod =
     paymentMethod !== "COD" && selectedManual ? selectedManual.code : "COD";
+
+  // The delivery charge is the customer-selected zone's fee (0 until a zone is
+  // chosen); the backend re-derives it from the zone at checkout.
+  const selectedZone = DELIVERY_ZONE_OPTIONS.find(
+    (option) => option.value === deliveryZone
+  ) ?? null;
+  const deliveryFeeMinorUnits = selectedZone ? selectedZone.feeMinorUnits : 0;
+  const estimatedTotalMinorUnits = subtotalMinorUnits + deliveryFeeMinorUnits;
 
   function updateField(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -380,6 +395,10 @@ export default function CheckoutPage() {
       setError("Your bag is empty — add something before checking out.");
       return;
     }
+    if (!deliveryZone) {
+      setError("Please choose a delivery zone — inside or outside Chittagong.");
+      return;
+    }
     const idempotencyKey = createIdempotencyKey();
     const address = {
       fullName: form.fullName.trim(),
@@ -394,7 +413,7 @@ export default function CheckoutPage() {
       ...(form.email.trim() ? { email: form.email.trim() } : {}),
     };
     const body = {
-      delivery: { address },
+      delivery: { address, zone: deliveryZone },
       ...(form.notes.trim() ? { notes: form.notes.trim() } : {}),
       paymentMethod: effectivePaymentMethod,
     };
@@ -418,6 +437,8 @@ export default function CheckoutPage() {
         await refresh();
         router.refresh();
       }
+      // Bring back the bag that a buy-now swapped out for this order.
+      await restoreStashedCart();
       if (isSignedIn && !(order?.paymentMethod && MANUAL_ORDER_ENUMS.includes(order.paymentMethod))) {
         router.push(order?.id ? `/account/orders/${order.id}` : "/account/orders");
       } else {
@@ -590,6 +611,38 @@ export default function CheckoutPage() {
             </div>
           </Section>
 
+          <Section title="Delivery">
+            <div className="space-y-3">
+              {DELIVERY_ZONE_OPTIONS.map((option) => (
+                <label
+                  key={option.value}
+                  className="flex cursor-pointer items-start gap-3 rounded-xl border border-sand p-4 transition-colors has-[:checked]:border-mocha has-[:checked]:bg-sand/40"
+                >
+                  <input
+                    type="radio"
+                    name="deliveryZone"
+                    value={option.value}
+                    checked={deliveryZone === option.value}
+                    onChange={() => setDeliveryZone(option.value)}
+                    className="mt-1 accent-mocha"
+                  />
+                  <span>
+                    <span className="block text-sm font-semibold text-ink">
+                      {option.label}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-muted">
+                      {formatMinorUnits(option.feeMinorUnits)} delivery charge
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            <p className="mt-3 text-xs text-muted">
+              Choose the zone your delivery address is in — the charge is added
+              to your order total.
+            </p>
+          </Section>
+
           <Section title="Payment">
             <div className="space-y-3">
               <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-sand p-4 transition-colors has-[:checked]:border-mocha has-[:checked]:bg-sand/40">
@@ -667,7 +720,7 @@ export default function CheckoutPage() {
             {selectedManual && effectivePaymentMethod !== "COD" ? (
               <ManualPaymentSection
                 method={selectedManual}
-                amountMinorUnits={subtotalMinorUnits}
+                amountMinorUnits={estimatedTotalMinorUnits}
                 reference={paymentForm.reference}
                 notes={paymentForm.notes}
                 onReference={(value) => updatePaymentForm("reference", value)}
@@ -731,10 +784,22 @@ export default function CheckoutPage() {
                   {formatMinorUnits(subtotalMinorUnits)}
                 </dd>
               </div>
+              <div className="mt-2 flex items-center justify-between">
+                <dt className="text-muted">Delivery charge</dt>
+                <dd className="font-semibold text-ink">
+                  {selectedZone ? formatMinorUnits(deliveryFeeMinorUnits) : "—"}
+                </dd>
+              </div>
+              <div className="mt-2 flex items-center justify-between border-t border-sand pt-3">
+                <dt className="font-medium text-ink">Total</dt>
+                <dd className="font-semibold text-ink">
+                  {formatMinorUnits(estimatedTotalMinorUnits)}
+                </dd>
+              </div>
             </dl>
             <p className="mt-3 text-xs text-muted">
-              Delivery and the final total are confirmed by our team when your
-              order is placed.
+              The delivery charge matches the zone you select. Your order&apos;s
+              final total is confirmed when your order is placed.
             </p>
             <button
               type="submit"

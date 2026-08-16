@@ -1,5 +1,6 @@
 import { AdminSidebar } from "./admin-sidebar";
 import { AdminHeader } from "./admin-header";
+import { PageTransition } from "@/components/page-transition";
 
 /**
  * Server-rendered admin shell.
@@ -25,7 +26,7 @@ export function AdminShell({ user, children }) {
       <div className="flex min-h-screen flex-col lg:pl-64">
         <AdminHeader user={user} />
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
-          {children}
+          <PageTransition>{children}</PageTransition>
         </main>
       </div>
     </div>

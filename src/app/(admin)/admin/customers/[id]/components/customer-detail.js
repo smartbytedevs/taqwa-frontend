@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { motion } from "motion/react";
 import { getAdminCustomer } from "@/lib/api/customers";
 import { safeMessage } from "@/lib/api/http";
 import { formatDateTime } from "@/lib/utils";
@@ -123,7 +123,6 @@ export function CustomerDetail({ customerId }) {
   }
 
   return (
-    <MotionConfig reducedMotion="user">
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -186,6 +185,5 @@ export function CustomerDetail({ customerId }) {
           </dl>
         </SectionCard>
       </motion.div>
-    </MotionConfig>
   );
 }

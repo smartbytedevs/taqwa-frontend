@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
 import { buildCartEntry, useCart } from "./cart-context";
 import { MinusIcon, PlusIcon } from "./icons";
 import { getProductAvailability } from "@/lib/api/products";
@@ -123,36 +124,25 @@ export function buildSizeOptions(variants) {
 }
 
 /**
- * Purchase panel for the product detail page: size picker (built from each
- * active variant's `attributes.size` — even a single-variant product shows its
- * sizes), quantity stepper and add-to-bag. The shown price follows the selected
- * variant's effective selling price (or the product price for simple products
- * with no variants).
+ * Live storefront availability for one product — the single source of truth
+ * for stock across the product detail panel and the product cards.
  *
- * Availability comes from the backend's public `/products/:id/availability`
- * endpoint (availableQuantity = online - reserved). Variant products cap the
- * quantity stepper per variant and disable Add to Bag when the variant is out
- * of stock. Simple products (no active variants) use the product-level
- * availability the endpoint returns under `data.product` and send the product
- * id (with `productVariantId: null`) when added. Quantities are always capped
- * by the real available quantity — never derived or hardcoded on the client.
+ * Calls the backend's public `/products/:id/availability` and indexes the
+ * per-variant results by variant id, alongside the product-level availability
+ * used by simple products (no active variants). A variant missing from the
+ * response is treated as out of stock — the exact rule the backend applies.
+ *
+ * `availability.status` is `"loading" | "ready" | "failed"`. When `"ready"`,
+ * `availability.map` maps `variantId -> { isOutOfStock, availableQuantity, … }`
+ * and `availability.product` carries the product-level flags.
  */
-export function ProductPurchase({ product }) {
-  const activeVariants = (product.variants || []).filter((v) => v.isActive);
-  const hasActiveVariants = activeVariants.length > 0;
-  const sizeOptions = buildSizeOptions(activeVariants);
-  const hasSizeOptions = sizeOptions.length > 0;
-  const [variantId, setVariantId] = useState(
-    sizeOptions[0]?.variantId ?? activeVariants[0]?.id ?? null
-  );
-  const [selectedSize, setSelectedSize] = useState(sizeOptions[0]?.size ?? null);
-  const [quantity, setQuantity] = useState(1);
+export function useProductAvailability(productId) {
   const [attempt, setAttempt] = useState(0);
   const [availability, setAvailability] = useState({ status: "loading" });
 
   useEffect(() => {
     let cancelled = false;
-    getProductAvailability(product.id).then((res) => {
+    getProductAvailability(productId).then((res) => {
       if (cancelled) {
         return;
       }
@@ -175,12 +165,94 @@ export function ProductPurchase({ product }) {
     return () => {
       cancelled = true;
     };
-  }, [product.id, attempt]);
+  }, [productId, attempt]);
 
-  const retry = () => {
+  const retry = useCallback(() => {
     setAvailability({ status: "loading" });
     setAttempt((value) => value + 1);
-  };
+  }, []);
+
+  return { availability, retry };
+}
+
+/**
+ * "Order now" — stashes the current bag, swaps it for the chosen piece, and
+ * routes straight to checkout. Resolves only after the bag is ready; the
+ * prior bag is restored once the order is placed or checkout is abandoned.
+ */
+export function useOrderNow() {
+  const router = useRouter();
+  const { beginBuyNow } = useCart();
+
+  const orderNow = useCallback(
+    async (product, variantId = null, selectedSize = null, quantity = 1) => {
+      const ready = await beginBuyNow(
+        buildCartEntry(product, variantId, quantity, selectedSize)
+      );
+      if (ready) {
+        router.push("/checkout");
+      }
+    },
+    [beginBuyNow, router]
+  );
+
+  return orderNow;
+}
+
+/**
+ * "Order now" button — the same stock-validated, size-aware flow as
+ * AddToCartButton, but it replaces the bag with the chosen piece and routes
+ * straight to checkout. Disabled whenever the underlying controls would be.
+ */
+export function OrderNowButton({ product, variantId = null, selectedSize = null, quantity = 1, className = "", children, disabled = false }) {
+  const orderNow = useOrderNow();
+
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={() => orderNow(product, variantId, selectedSize, quantity)}
+      className={
+        (className ||
+          "inline-flex w-full items-center justify-center rounded-full border border-mocha/30 bg-white/60 px-8 py-3.5 text-sm font-semibold tracking-wide text-mocha transition-colors hover:bg-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60") +
+        " disabled:cursor-not-allowed disabled:opacity-60"
+      }
+    >
+      {children ?? "Order now"}
+    </button>
+  );
+}
+
+/**
+ * Purchase panel for the product detail page: size picker (built from each
+ * active variant's `attributes.size` — even a single-variant product shows its
+ * sizes), quantity stepper, add-to-bag and order-now. The shown price follows
+ * the selected variant's effective selling price (or the product price for
+ * simple products with no variants).
+ *
+ * Availability comes from the backend's public `/products/:id/availability`
+ * endpoint (availableQuantity = online - reserved). Variant products cap the
+ * quantity stepper per variant and disable the buttons when the variant is out
+ * of stock. Simple products (no active variants) use the product-level
+ * availability the endpoint returns under `data.product` and send the product
+ * id (with `productVariantId: null`) when added. Quantities are always capped
+ * by the real available quantity — never derived or hardcoded on the client.
+ *
+ * "Order now" swaps the bag for the chosen piece and routes straight to
+ * checkout (the previous bag is restored afterwards).
+ */
+export function ProductPurchase({ product }) {
+  const activeVariants = (product.variants || []).filter((v) => v.isActive);
+  const hasActiveVariants = activeVariants.length > 0;
+  const sizeOptions = buildSizeOptions(activeVariants);
+  const hasSizeOptions = sizeOptions.length > 0;
+  const [variantId, setVariantId] = useState(
+    sizeOptions[0]?.variantId ?? activeVariants[0]?.id ?? null
+  );
+  const [selectedSize, setSelectedSize] = useState(sizeOptions[0]?.size ?? null);
+  const [quantity, setQuantity] = useState(1);
+  const { availability } = useProductAvailability(product.id);
+  const orderNow = useOrderNow();
 
   const selected =
     activeVariants.find((v) => v.id === variantId) || activeVariants[0] || null;
@@ -266,7 +338,6 @@ export function ProductPurchase({ product }) {
   }
 
   return (
-    <MotionConfig reducedMotion="user">
       <div>
         <div className="flex items-baseline gap-3">
           <span className="text-2xl font-semibold text-ink">
@@ -396,9 +467,18 @@ export function ProductPurchase({ product }) {
           >
             Add to bag
           </AddToCartButton>
+          <OrderNowButton
+            product={product}
+            variantId={selected?.id ?? null}
+            selectedSize={selectedSize ?? null}
+            quantity={cappedQuantity}
+            disabled={controlsDisabled}
+            className="inline-flex flex-1 items-center justify-center rounded-full border border-mocha/30 bg-white/60 px-8 py-3.5 text-sm font-semibold tracking-wide text-mocha transition-colors hover:bg-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+          >
+            Order now
+          </OrderNowButton>
         </div>
         {status}
       </div>
-    </MotionConfig>
   );
 }

@@ -23,7 +23,7 @@ export async function StoreHeader({ categories }) {
   const accountLabel = session?.user ? "Account" : "Sign in";
 
   return (
-    <header className="sticky top-0 z-30 border-b border-sand bg-cream/95 backdrop-blur">
+    <header className="sticky top-0 z-30 bg-[#f1f0dc] backdrop-blur pb-2">
       <div className="bg-ink px-4 py-2 text-center">
         <p className="text-[0.68rem] font-medium uppercase tracking-[0.28em] text-cream/90">
           Free delivery on orders over ৳2,000 — nationwide

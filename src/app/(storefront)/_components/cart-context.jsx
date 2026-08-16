@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { usePathname } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import {
   addCartItem,
@@ -21,6 +22,7 @@ import { safeMessage } from "@/lib/api/http";
 
 const CART_STORAGE_KEY = "taqwa.cart.v1";
 const CART_SYNCED_KEY = "taqwa.cart.v1.synced";
+const CART_STASH_KEY = "taqwa.cart.stash.v1";
 const MAX_QUANTITY = 99;
 
 const CartContext = createContext(null);
@@ -451,6 +453,147 @@ export function CartProvider({ children }) {
   }, [mode, loadBackendCart]);
 
   /**
+   * "Order now" — swaps the active bag for a single chosen piece and remembers
+   * the previous bag in sessionStorage (`taqwa.cart.stash.v1`) so it can be
+   * restored after the order is placed — or if the visitor abandons checkout
+   * without ordering. Returns true when the bag is ready for checkout and
+   * false when a backend sync failed (the caller should not navigate).
+   */
+  const beginBuyNow = useCallback(
+    async (entry) => {
+      if (items.length > 0) {
+        try {
+          window.sessionStorage.setItem(CART_STASH_KEY, JSON.stringify(items));
+        } catch {
+          // Stash unavailable — buy-now still works, the prior bag is lost.
+        }
+      }
+      const quantity = Math.max(
+        1,
+        Math.min(Math.round(Number(entry.quantity)) || 1, MAX_QUANTITY)
+      );
+      if (mode === "backend") {
+        const clearRes = await clearBackendCart();
+        if (clearRes.status === 0) {
+          showToast(
+            "We couldn't reach our servers. Please check your connection and try again."
+          );
+          return false;
+        }
+        if (!clearRes.ok) {
+          showToast(safeMessage(clearRes.status, clearRes.payload));
+          return false;
+        }
+        const res = await addCartItem({
+          productId: entry.productId,
+          productVariantId: entry.variantId,
+          quantity,
+          selectedSize: entry.selectedSize ?? null,
+        });
+        if (res.status === 0) {
+          showToast(
+            "We couldn't reach our servers. Please check your connection and try again."
+          );
+          return false;
+        }
+        if (!res.ok) {
+          showToast(safeMessage(res.status, res.payload));
+          return false;
+        }
+        const mapped = cartFromPayload(res.payload);
+        if (mapped) {
+          setItems(mapped);
+        }
+        return true;
+      }
+      markGuestDirty();
+      setItems([{ ...entry, quantity }]);
+      return true;
+    },
+    [items, mode, markGuestDirty, showToast]
+  );
+
+  /**
+   * Restores the bag stashed by a buy-now. No-op when no stash exists. Guest
+   * bags are restored instantly from sessionStorage; backend carts are cleared
+   * and re-synced line by line (same exact-match approach as a guest checkout).
+   */
+  const restoreStashedCart = useCallback(async () => {
+    let raw = null;
+    try {
+      raw = window.sessionStorage.getItem(CART_STASH_KEY);
+      window.sessionStorage.removeItem(CART_STASH_KEY);
+    } catch {
+      // ignore
+    }
+    if (!raw) {
+      return;
+    }
+    let stashed;
+    try {
+      stashed = JSON.parse(raw);
+    } catch {
+      return;
+    }
+    if (!Array.isArray(stashed) || stashed.length === 0) {
+      return;
+    }
+    if (mode === "backend") {
+      const clearRes = await clearBackendCart();
+      if (clearRes.status === 0 || !clearRes.ok) {
+        return;
+      }
+      for (const line of stashed) {
+        const variantId = line.variantId ?? null;
+        const quantity = Math.max(
+          1,
+          Math.min(Math.round(Number(line.quantity)) || 1, MAX_QUANTITY)
+        );
+        if (!variantId) {
+          continue;
+        }
+        const res = await addCartItem({
+          productId: line.productId,
+          productVariantId: variantId,
+          quantity,
+          selectedSize: line.selectedSize ?? null,
+        });
+        if (res.ok) {
+          const mapped = cartFromPayload(res.payload);
+          if (mapped) {
+            setItems(mapped);
+          }
+        }
+      }
+      return;
+    }
+    setItems(
+      stashed.map((line) => ({
+        ...line,
+        quantity: Math.max(
+          1,
+          Math.min(Math.round(Number(line.quantity)) || 1, MAX_QUANTITY)
+        ),
+      }))
+    );
+  }, [mode]);
+
+  const pathname = usePathname();
+
+  // Heal an abandoned buy-now: once the visitor leaves checkout without
+  // placing the order, put their original bag back. The order-complete path
+  // restores explicitly (the confirmation stays on /checkout), so this effect
+  // only fires for abandonment or a later cross-tab recovery.
+  useEffect(() => {
+    if (pathname === "/checkout") {
+      return;
+    }
+    queueMicrotask(() => {
+      restoreStashedCart();
+    });
+  }, [pathname, restoreStashedCart]);
+
+  /**
    * Called only after a successful order: drops the stored guest bag (and its
    * sync marker) so signing out later starts with an empty bag.
    */
@@ -500,6 +643,8 @@ export function CartProvider({ children }) {
       refresh,
       forgetLocalCart,
       syncGuestCartForCheckout,
+      beginBuyNow,
+      restoreStashedCart,
     }),
     [
       items,
@@ -518,6 +663,8 @@ export function CartProvider({ children }) {
       refresh,
       forgetLocalCart,
       syncGuestCartForCheckout,
+      beginBuyNow,
+      restoreStashedCart,
     ]
   );
 

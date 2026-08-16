@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { Bell, X } from "lucide-react";
 import { getAdminNotifications } from "@/lib/api/notifications";
 import { safeMessage } from "@/lib/api/http";
@@ -123,7 +123,6 @@ export function AdminNotifications() {
   const hasFilters = status !== "ALL" || eventType !== "ALL";
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className="space-y-6">
         <div className="rounded-2xl border border-gold-soft/70 bg-cream p-4">
           <div className="flex flex-wrap items-end gap-3">
@@ -257,6 +256,5 @@ export function AdminNotifications() {
           </motion.div>
         ) : null}
       </div>
-    </MotionConfig>
   );
 }

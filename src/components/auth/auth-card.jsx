@@ -2,8 +2,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * The authentication card — white, generous padding, subtle border, soft
- * shadow. Entrance is a plain CSS rise (hydration-safe), disabled under
- * `prefers-reduced-motion` (see globals.css).
+ * shadow. Entrance is a plain CSS rise (hydration-safe). Reduced-motion
+ * preferences are intentionally ignored so it always plays.
  */
 export function AuthCard({ children, className }) {
   return (

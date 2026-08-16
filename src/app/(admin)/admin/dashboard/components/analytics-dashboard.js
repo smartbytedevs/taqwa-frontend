@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { motion } from "motion/react";
 import { getAnalyticsDaily, getAnalyticsSummary } from "@/lib/api/analytics";
 import { safeMessage } from "@/lib/api/http";
 import { formatDate, formatMinorUnits } from "@/lib/utils";
@@ -68,9 +68,9 @@ const CARD_ITEM = {
  * raw backend bodies, tokens, or stack traces. Loading uses a skeleton,
  * errors use a retryable panel, and empty/zero periods render cleanly.
  *
- * Animation is subtle and respects `prefers-reduced-motion` via MotionConfig
- * (transforms are skipped for those users; entrance values are deterministic,
- * so there is no hydration mismatch).
+ * Animation is subtle and always plays — reduced-motion preferences are
+ * intentionally ignored (entrance values are deterministic, so there is no
+ * hydration mismatch).
  */
 export function AnalyticsDashboard() {
   const [preset, setPreset] = useState("30d");
@@ -217,7 +217,6 @@ export function AnalyticsDashboard() {
   ];
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className="space-y-8">
         <DateRangeControls
           preset={preset}
@@ -305,6 +304,5 @@ export function AnalyticsDashboard() {
           </>
         ) : null}
       </div>
-    </MotionConfig>
   );
 }

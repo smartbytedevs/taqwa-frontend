@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useCart } from "./cart-context";
 import { CloseIcon, MinusIcon, PlusIcon } from "./icons";
 import { formatMinorUnits } from "@/lib/utils";
@@ -71,7 +71,7 @@ export function CartDrawer() {
   }
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <AnimatePresence>
         {isOpen ? (
           <motion.div
@@ -259,6 +259,6 @@ export function CartDrawer() {
           </motion.div>
         ) : null}
       </AnimatePresence>
-    </MotionConfig>
+    </>
   );
 }

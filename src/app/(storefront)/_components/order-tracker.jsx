@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { getOrderStatus } from "@/lib/api/orders";
 import { safeMessage } from "@/lib/api/http";
 import { formatDate, formatMinorUnits } from "@/lib/utils";
@@ -265,7 +265,6 @@ export function OrderTracker() {
   const ready = state.status === "ready" && state.order;
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 lg:py-14">
         <header className="text-center">
           <p className="text-[0.68rem] font-semibold uppercase tracking-[0.4em] text-gold">
@@ -408,6 +407,5 @@ export function OrderTracker() {
           </AnimatePresence>
         </div>
       </div>
-    </MotionConfig>
   );
 }

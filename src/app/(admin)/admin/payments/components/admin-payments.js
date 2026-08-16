@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { motion } from "motion/react";
 import { getAdminPayments } from "@/lib/api/payments";
 import { safeMessage } from "@/lib/api/http";
 import {
@@ -147,7 +147,6 @@ export function AdminPayments() {
     applied.dateTo !== "";
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className="space-y-6">
         <div className="rounded-2xl border border-gold-soft/70 bg-cream p-4">
           <div className="flex flex-wrap items-end gap-3">
@@ -290,6 +289,5 @@ export function AdminPayments() {
           </motion.div>
         ) : null}
       </div>
-    </MotionConfig>
   );
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { ArrowRightIcon, CloseIcon, MenuIcon, UserIcon } from "./icons";
 import { SearchBar } from "./search-bar";
 
@@ -32,7 +32,8 @@ const itemVariants = {
  * Mobile navigation drawer. Slides down from the header as a premium sheet
  * with a soft spring, staggered menu items, and gentle hover/tap feedback.
  * Fully touch-friendly, locks body scroll while open, closes on Esc or any
- * link tap, and honours prefers-reduced-motion via MotionConfig.
+ * link tap. Animations always play — reduced-motion preferences are
+ * intentionally ignored.
  */
 export function MobileMenu({ categories, accountHref, accountLabel }) {
   const [open, setOpen] = useState(false);
@@ -64,7 +65,6 @@ export function MobileMenu({ categories, accountHref, accountLabel }) {
   ];
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className="flex items-center lg:hidden">
         <motion.button
           type="button"
@@ -171,6 +171,5 @@ export function MobileMenu({ categories, accountHref, accountLabel }) {
           ) : null}
         </AnimatePresence>
       </div>
-    </MotionConfig>
   );
 }

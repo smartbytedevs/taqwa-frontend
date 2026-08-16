@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { Package, RefreshCw, Search, SearchX, X } from "lucide-react";
 import { getAdminOrders } from "@/lib/api/orders";
 import { getAdminShipments } from "@/lib/api/courier-shipments";
@@ -366,7 +366,6 @@ export function AdminOrders() {
     : pagination?.total ?? orders.length;
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className="space-y-6">
         {/* Toolbar */}
         <motion.div
@@ -592,7 +591,6 @@ export function AdminOrders() {
           </motion.div>
         ) : null}
       </div>
-    </MotionConfig>
   );
 }
 

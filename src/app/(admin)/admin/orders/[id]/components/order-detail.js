@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { motion } from "motion/react";
 import {
   Check,
   CircleAlert,
@@ -603,7 +603,6 @@ export function OrderDetail({ orderId }) {
   const paymentVerified = isPaymentVerified(paymentState.payment);
 
   return (
-    <MotionConfig reducedMotion="user">
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -871,6 +870,5 @@ export function OrderDetail({ orderId }) {
           </SectionCard>
         ) : null}
       </motion.div>
-    </MotionConfig>
   );
 }

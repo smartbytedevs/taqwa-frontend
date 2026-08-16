@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { motion } from "motion/react";
 import { getAdminReturn } from "@/lib/api/returns";
 import { safeMessage } from "@/lib/api/http";
 import { formatDateTime, formatMinorUnits } from "@/lib/utils";
@@ -133,7 +133,6 @@ export function ReturnDetail({ returnId }) {
   const items = Array.isArray(returnItem.items) ? returnItem.items : [];
 
   return (
-    <MotionConfig reducedMotion="user">
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -290,6 +289,5 @@ export function ReturnDetail({ returnId }) {
           )}
         </SectionCard>
       </motion.div>
-    </MotionConfig>
   );
 }

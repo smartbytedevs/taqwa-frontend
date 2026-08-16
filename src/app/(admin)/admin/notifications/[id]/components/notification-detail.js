@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { getAdminNotification } from "@/lib/api/notifications";
 import { safeMessage } from "@/lib/api/http";
@@ -134,7 +134,6 @@ export function NotificationDetail({ notificationId }) {
       : null;
 
   return (
-    <MotionConfig reducedMotion="user">
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -202,7 +201,6 @@ export function NotificationDetail({ notificationId }) {
           </dl>
         </section>
       </motion.div>
-    </MotionConfig>
   );
 }
 

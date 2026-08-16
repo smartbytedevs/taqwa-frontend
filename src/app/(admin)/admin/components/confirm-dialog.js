@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { motion } from "motion/react";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -16,7 +16,8 @@ const EASE = [0.22, 1, 0.36, 1];
  *   never double-submit,
  * - `error` renders a safe pre-mapped message (never a raw body).
  *
- * Animation respects `prefers-reduced-motion` via MotionConfig.
+ * Animation always plays — reduced-motion preferences are intentionally
+ * ignored.
  */
 export function ConfirmDialog({
   title,
@@ -48,7 +49,6 @@ export function ConfirmDialog({
   }, [loading, onClose]);
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
         <motion.button
           aria-label="Close dialog"
@@ -127,6 +127,5 @@ export function ConfirmDialog({
           </div>
         </motion.div>
       </div>
-    </MotionConfig>
   );
 }

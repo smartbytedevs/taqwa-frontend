@@ -9,8 +9,8 @@ import { Branch, Sprig } from "./floral-art";
  * - thin botanical line art anchored to the corners and edges.
  *
  * All decoration is `aria-hidden`, pointer-events-none. Entrance fades and the
- * slow float/sway are plain CSS animations (hydration-safe), disabled entirely
- * under `prefers-reduced-motion` (see globals.css).
+ * slow float/sway are plain CSS animations (hydration-safe). Reduced-motion
+ * preferences are intentionally ignored so they always play.
  */
 
 const TILE_URI = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%236e5c4a' stroke-width='1'%3E%3Cpath d='M36 10 L43 29 L62 36 L43 43 L36 62 L29 43 L10 36 L29 29 Z'/%3E%3Ccircle cx='36' cy='36' r='22'/%3E%3C/g%3E%3C/svg%3E")`;

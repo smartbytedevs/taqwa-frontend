@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { motion } from "motion/react";
 import { getAdminReturns } from "@/lib/api/returns";
 import { safeMessage } from "@/lib/api/http";
 import { RETURN_STATUS_OPTIONS, returnStatusMeta } from "../../components/status-meta";
@@ -142,7 +142,6 @@ export function AdminReturns() {
   const { status: viewStatus, message, returns, pagination } = fetchState;
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className="space-y-6">
         <div className="rounded-2xl border border-gold-soft/70 bg-cream p-4">
           <div className="flex flex-wrap items-end gap-3">
@@ -294,6 +293,5 @@ export function AdminReturns() {
           </motion.div>
         ) : null}
       </div>
-    </MotionConfig>
   );
 }

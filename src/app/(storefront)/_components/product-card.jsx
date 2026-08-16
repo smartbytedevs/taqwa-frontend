@@ -2,8 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { AddToCartButton, buildSizeOptions } from "./add-to-cart";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  AddToCartButton,
+  OrderNowButton,
+  buildSizeOptions,
+  useOrderNow,
+  useProductAvailability,
+} from "./add-to-cart";
 import { buildCartEntry, useCart } from "./cart-context";
 import { Price } from "./price";
 import { ProductImage } from "./product-image";
@@ -13,12 +19,24 @@ const EASE = [0.22, 1, 0.36, 1];
 
 /**
  * Storefront product card (client). Premium framed card with a soft hover
- * lift, image zoom, and a dark charcoal add-to-bag button with a bag icon.
- * Hover/tap animation is Motion-driven but honours prefers-reduced-motion via
- * MotionConfig; pricing, badges and data are untouched.
+ * lift, image zoom, and add-to-bag / order-now actions.
+ *
+ * Stock comes from the same live `/products/:id/availability` endpoint the
+ * product detail page uses (shared `useProductAvailability` hook), so a card
+ * can never offer a piece that is actually out of stock:
+ *   - fully unavailable pieces show an "Out of stock" pill instead of buttons;
+ *   - multi-size pieces open a shared size popover (Add to bag or Order now)
+ *     in which out-of-stock sizes are disabled;
+ *   - single-size / size-less pieces act on the first active variant that is
+ *     in stock, so a partially-stocked product never adds an empty variant.
+ *
+ * Hover/tap animation is Motion-driven and always plays — reduced-motion
+ * preferences are intentionally ignored; pricing, badges and data are
+ * untouched.
  */
 export function ProductCard({ product }) {
   const { addItem } = useCart();
+  const orderNow = useOrderNow();
 
   // 1. Check if variants array exists and has items
   const hasVariants = Array.isArray(product.variants) && product.variants.length > 0;
@@ -31,14 +49,63 @@ export function ProductCard({ product }) {
     (!hasVariants || product.variants.some((v) => v.isActive));
 
   // 3. When a product offers a real choice of sizes (>1 size token across its
-  //    active variants), "Add to bag" opens a size-selection popover instead of
-  //    adding a sizeless line the backend would reject. Single-size and
-  //    size-less products keep adding directly.
+  //    active variants), "Add to bag" / "Order now" opens a size-selection
+  //    popover instead of acting on a sizeless line the backend would reject.
+  //    Single-size and size-less products act directly.
   const activeVariants = (product.variants || []).filter((v) => v.isActive);
+  const hasActiveVariants = activeVariants.length > 0;
   const sizeOptions = buildSizeOptions(activeVariants);
   const hasSizeChoice = sizeOptions.length > 1;
 
-  const [sizePopoverOpen, setSizePopoverOpen] = useState(false);
+  // Live availability — identical to the product detail page.
+  const { availability } = useProductAvailability(product.id);
+  const availabilityReady = availability.status === "ready";
+  const availabilityLoading = availability.status === "loading";
+  const availabilityMap = availabilityReady ? availability.map : null;
+  const productAvailability = availabilityReady ? availability.product : null;
+
+  // Missing availability record = out of stock (the rule the backend applies).
+  const isVariantOutOfStock = (variantId) => {
+    if (!availabilityReady) {
+      return false;
+    }
+    const entry = availabilityMap?.[variantId];
+    return entry ? Boolean(entry.isOutOfStock) : true;
+  };
+
+  const isSimpleOutOfStock = availabilityReady
+    ? Boolean(productAvailability ? productAvailability.isOutOfStock : true)
+    : false;
+
+  const isFullyOutOfStock = hasActiveVariants
+    ? availabilityReady &&
+      activeVariants.length > 0 &&
+      activeVariants.every((variant) => isVariantOutOfStock(variant.id))
+    : isSimpleOutOfStock;
+
+  // Mirrors the product detail panel: variant products stay clickable while
+  // availability loads; simple products wait until availability is known.
+  const controlsDisabled = hasActiveVariants
+    ? !availabilityLoading && Boolean(isFullyOutOfStock)
+    : !availabilityReady || Boolean(isSimpleOutOfStock);
+
+  // For the direct add / order path (no real size choice), resolve the first
+  // active variant that is actually in stock so a partially-stocked product
+  // never adds an out-of-stock variant.
+  const directVariant = (() => {
+    if (availabilityReady) {
+      const available = activeVariants.find(
+        (variant) => !isVariantOutOfStock(variant.id)
+      );
+      if (available) {
+        return available;
+      }
+    }
+    return activeVariants[0] ?? null;
+  })();
+
+  const [pendingAction, setPendingAction] = useState(null); // "add" | "order" | null
+  const sizePopoverOpen = pendingAction !== null;
   const popoverRef = useRef(null);
   const toggleRef = useRef(null);
 
@@ -55,11 +122,11 @@ export function ProductCard({ product }) {
       if (toggleRef.current?.contains(target)) {
         return;
       }
-      setSizePopoverOpen(false);
+      setPendingAction(null);
     };
     const onKeyDown = (event) => {
       if (event.key === "Escape") {
-        setSizePopoverOpen(false);
+        setPendingAction(null);
       }
     };
     document.addEventListener("pointerdown", onPointerDown);
@@ -70,13 +137,25 @@ export function ProductCard({ product }) {
     };
   }, [sizePopoverOpen]);
 
+  const togglePicker = (action) => {
+    setPendingAction((prev) => (prev === action ? null : action));
+  };
+
+  const runSizeAction = (option) => {
+    if (pendingAction === "order") {
+      orderNow(product, option.variantId, option.size, 1);
+    } else {
+      addItem(buildCartEntry(product, option.variantId, 1, option.size));
+    }
+    setPendingAction(null);
+  };
+
   const showDiscountBadge =
     product.effectiveSellingPrice != null &&
     product.sellingPrice != null &&
     product.effectiveSellingPrice < product.sellingPrice;
 
   return (
-    <MotionConfig reducedMotion="user">
       <motion.article
         whileHover={{ y: -6 }}
         whileTap={{ scale: 0.985 }}
@@ -92,7 +171,7 @@ export function ProductCard({ product }) {
             src={product.images?.[0]?.url}
             alt={product.images?.[0]?.alt || product.name}
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-            className="transition-transform duration-700 ease-out group-hover:scale-[1.05] motion-reduce:transition-none"
+            className="transition-transform duration-700 ease-out group-hover:scale-[1.05]"
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/25 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
           <div className="absolute left-3 top-3 flex flex-col items-start gap-2">
@@ -126,53 +205,75 @@ export function ProductCard({ product }) {
             <Price product={product} />
           </div>
           <div className="mt-4 flex flex-1 items-end">
-            {isAvailable ? (
-              hasSizeChoice ? (
-                <div className="relative w-full">
-                  <motion.div
+            {!isAvailable ? (
+              <p className="w-full rounded-full border border-sand bg-sand/60 py-3 text-center text-xs text-muted">
+                Unavailable
+              </p>
+            ) : isFullyOutOfStock ? (
+              <p className="w-full rounded-full border border-sand bg-sand/60 py-3 text-center text-xs text-muted">
+                Out of stock
+              </p>
+            ) : hasSizeChoice ? (
+              <div className="relative w-full">
+                <div ref={toggleRef} className="flex flex-col gap-2">
+                  <motion.button
                     whileTap={{ scale: 0.96 }}
                     transition={{ duration: 0.2, ease: EASE }}
+                    type="button"
+                    aria-haspopup="listbox"
+                    aria-expanded={sizePopoverOpen}
+                    onClick={() => togglePicker("add")}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium tracking-wide text-cream transition-colors hover:bg-mocha-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
                   >
-                    <button
-                      type="button"
-                      ref={toggleRef}
-                      aria-haspopup="listbox"
-                      aria-expanded={sizePopoverOpen}
-                      onClick={() => setSizePopoverOpen((open) => !open)}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium tracking-wide text-cream transition-colors hover:bg-mocha-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
-                    >
-                      Add to bag
+                    <span className="flex flex-col items-center gap-1 sm:flex-row sm:gap-2">
                       <BagIcon className="h-4 w-4" />
-                      <ChevronDownIcon
-                        className={
-                          "h-3.5 w-3.5 opacity-70 transition-transform duration-200 " +
-                          (sizePopoverOpen ? "rotate-180" : "")
-                        }
-                      />
-                    </button>
-                  </motion.div>
+                      <span className="inline-flex items-center gap-1.5">
+                        Add to bag
+                        <ChevronDownIcon
+                          className={
+                            "h-3.5 w-3.5 opacity-70 transition-transform duration-200 " +
+                            (sizePopoverOpen ? "rotate-180" : "")
+                          }
+                        />
+                      </span>
+                    </span>
+                  </motion.button>
+                  <motion.button
+                    whileTap={{ scale: 0.96 }}
+                    transition={{ duration: 0.2, ease: EASE }}
+                    type="button"
+                    onClick={() => togglePicker("order")}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-mocha/25 bg-white/60 px-5 py-3 text-sm font-medium tracking-wide text-mocha transition-colors hover:bg-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
+                  >
+                    Order now
+                  </motion.button>
+                </div>
 
-                  <AnimatePresence>
-                    {sizePopoverOpen ? (
-                      <motion.div
-                        ref={popoverRef}
-                        role="listbox"
-                        aria-label={`Sizes for ${product.name}`}
-                        initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                        transition={{ duration: 0.18, ease: EASE }}
-                        className="absolute bottom-full left-0 right-0 z-50 mb-2 origin-bottom rounded-2xl border border-gold-soft/60 bg-white p-2 shadow-xl shadow-ink/10"
-                      >
-                        <p className="px-2 pb-1.5 pt-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-muted">
-                          Select a size
-                        </p>
-                        <div className="flex flex-wrap gap-1.5">
-                          {sizeOptions.map((option, index) => (
+                <AnimatePresence>
+                  {sizePopoverOpen ? (
+                    <motion.div
+                      ref={popoverRef}
+                      role="listbox"
+                      aria-label={`Sizes for ${product.name}`}
+                      initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                      transition={{ duration: 0.18, ease: EASE }}
+                      className="absolute bottom-full left-0 right-0 z-50 mb-2 origin-bottom rounded-2xl border border-gold-soft/60 bg-white p-2 shadow-xl shadow-ink/10"
+                    >
+                      <p className="px-2 pb-1.5 pt-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-muted">
+                        Select a size
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {sizeOptions.map((option, index) => {
+                          const optionDisabled = isVariantOutOfStock(option.variantId);
+                          return (
                             <motion.button
                               key={`${option.variantId}-${option.size}`}
                               type="button"
                               role="option"
+                              aria-disabled={optionDisabled}
+                              disabled={optionDisabled}
                               initial={{ opacity: 0, y: 6 }}
                               animate={{ opacity: 1, y: 0 }}
                               transition={{
@@ -180,28 +281,30 @@ export function ProductCard({ product }) {
                                 ease: EASE,
                                 delay: index * 0.03,
                               }}
-                              onClick={() => {
-                                addItem(
-                                  buildCartEntry(
-                                    product,
-                                    option.variantId,
-                                    1,
-                                    option.size
-                                  )
-                                );
-                                setSizePopoverOpen(false);
-                              }}
-                              className="rounded-full border border-sand bg-white px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink/30 hover:bg-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
+                              onClick={() => runSizeAction(option)}
+                              className={
+                                "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 " +
+                                (optionDisabled
+                                  ? "cursor-not-allowed border-sand bg-sand/60 text-muted/70 line-through"
+                                  : "border-sand bg-white text-ink hover:border-ink/30 hover:bg-sand")
+                              }
                             >
                               {option.size}
                             </motion.button>
-                          ))}
-                        </div>
-                      </motion.div>
-                    ) : null}
-                  </AnimatePresence>
-                </div>
-              ) : (
+                          );
+                        })}
+                      </div>
+                      {pendingAction === "order" ? (
+                        <p className="mt-1.5 px-2 pb-0.5 text-center text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-gold">
+                          Order now
+                        </p>
+                      ) : null}
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+              </div>
+            ) : (
+              <div className="flex w-full flex-col gap-2">
                 <motion.div
                   whileTap={{ scale: 0.96 }}
                   transition={{ duration: 0.2, ease: EASE }}
@@ -209,21 +312,34 @@ export function ProductCard({ product }) {
                 >
                   <AddToCartButton
                     product={product}
+                    variantId={directVariant?.id ?? null}
+                    disabled={controlsDisabled}
                     className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium tracking-wide text-cream transition-colors hover:bg-mocha-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
                   >
-                    Add to bag
-                    <BagIcon className="h-4 w-4" />
+                    <span className="flex flex-col items-center gap-1 sm:flex-row sm:gap-2">
+                      <BagIcon className="h-4 w-4" />
+                      Add to bag
+                    </span>
                   </AddToCartButton>
                 </motion.div>
-              )
-            ) : (
-              <p className="w-full rounded-full border border-sand bg-sand/60 py-3 text-center text-xs text-muted">
-                Unavailable
-              </p>
+                <motion.div
+                  whileTap={{ scale: 0.96 }}
+                  transition={{ duration: 0.2, ease: EASE }}
+                  className="w-full"
+                >
+                  <OrderNowButton
+                    product={product}
+                    variantId={directVariant?.id ?? null}
+                    disabled={controlsDisabled}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-mocha/25 bg-white/60 px-5 py-3 text-sm font-medium tracking-wide text-mocha transition-colors hover:bg-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
+                  >
+                    Order now
+                  </OrderNowButton>
+                </motion.div>
+              </div>
             )}
           </div>
         </div>
       </motion.article>
-    </MotionConfig>
   );
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { motion } from "motion/react";
 import { getMyOrders } from "@/lib/api/orders";
 import { safeMessage } from "@/lib/api/http";
 import { Pagination } from "@/app/(admin)/admin/components/pagination";
@@ -85,7 +85,6 @@ export function CustomerOrders() {
   const { status, message, orders, pagination } = fetchState;
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className="space-y-6">
         <div className="flex items-center justify-between gap-4">
           <p className="text-sm text-muted">
@@ -159,6 +158,5 @@ export function CustomerOrders() {
           </motion.div>
         ) : null}
       </div>
-    </MotionConfig>
   );
 }

@@ -20,7 +20,7 @@ function AlertIcon() {
 /**
  * Elegant inline error container. Only safe, user-facing messages are passed
  * in by the pages — never raw stack traces. Appears with the shared CSS rise
- * animation, which is disabled under reduced motion.
+ * animation; reduced-motion preferences are intentionally ignored.
  */
 export function AuthError({ message }) {
   if (!message) {

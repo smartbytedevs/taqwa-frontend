@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { motion } from "motion/react";
 import { authClient } from "@/lib/auth-client";
 import { safeMessage } from "@/lib/api/http";
 import { submitProductReview } from "@/lib/api/reviews";
@@ -82,7 +82,6 @@ export function ReviewForm({ productId, slug }) {
 
   if (submitted) {
     return (
-      <MotionConfig reducedMotion="user">
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -98,7 +97,6 @@ export function ReviewForm({ productId, slug }) {
             appear here once our team has reviewed it.
           </p>
         </motion.div>
-      </MotionConfig>
     );
   }
 

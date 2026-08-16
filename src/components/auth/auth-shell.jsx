@@ -11,8 +11,8 @@ import { Medallion, Divider } from "./floral-art";
  * Tablet / mobile: single column; the brand panel is hidden and the card
  * carries the ABAYA wordmark in its header.
  *
- * Entrance animation is a plain CSS fade (hydration-safe); it is disabled
- * under `prefers-reduced-motion` (see globals.css).
+ * Entrance animation is a plain CSS fade (hydration-safe). Reduced-motion
+ * preferences are intentionally ignored so it always plays.
  */
 export function AuthShell({ children }) {
   return (
