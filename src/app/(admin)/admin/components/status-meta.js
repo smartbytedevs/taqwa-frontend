@@ -157,9 +157,19 @@ const NOTIFICATION_EVENT_TYPE_LABELS = {
   // Admin dashboard events (ADMIN channel — no email).
   ADMIN_ORDER_PLACED: "New order",
   ADMIN_REVIEW_SUBMITTED: "New review",
+  // Legacy email-only event (backend ADMIN_ORDER_PLACED_EMAIL). The backend no
+  // longer persists a Notification record for it, but pre-existing rows must
+  // still render a friendly label instead of the raw event key. It is kept out
+  // of the filter options below because it can no longer be created.
+  ADMIN_ORDER_PLACED_EMAIL: "Admin new order email",
 };
 
-export const NOTIFICATION_EVENT_TYPE_OPTIONS = Object.keys(NOTIFICATION_EVENT_TYPE_LABELS);
+// Filter dropdown: real, currently-filterable event types. Legacy email-only
+// events are excluded so the dropdown never offers an event that can no longer
+// be created (their old records still render via the label map above).
+export const NOTIFICATION_EVENT_TYPE_OPTIONS = Object.keys(
+  NOTIFICATION_EVENT_TYPE_LABELS
+).filter((eventType) => eventType !== "ADMIN_ORDER_PLACED_EMAIL");
 
 export function notificationEventTypeLabel(eventType) {
   return NOTIFICATION_EVENT_TYPE_LABELS[eventType] || eventType || "—";
