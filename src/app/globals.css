@@ -34,6 +34,11 @@
 }
 
 body {
+  /* `position: relative` makes `body` the containing block for the
+   * site-wide photo backdrop (body::before). On mobile/tablet the backdrop is
+   * absolutely positioned, so it stretches to the full body (document)
+   * height instead of stopping at the viewport — see the media query below. */
+  position: relative;
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-jost), Arial, Helvetica, sans-serif;
@@ -71,13 +76,15 @@ body::before {
 }
 
 /*
- * Mobile: a `position: fixed` backdrop repaints on every scroll and re-sizes
- * as the browser URL bar collapses/expands, which reads as a jittery,
+ * Mobile/tablet: a `position: fixed` backdrop repaints on every scroll and
+ * re-sizes as the browser URL bar collapses/expands, which reads as a jittery,
  * "acting weird" photo while swiping. On small screens the layer is instead
- * absolutely positioned against the initial containing block: it stays a
- * viewport-sized, cover-cropped photo at the top of the document and simply
- * scrolls away with the content — a plain, stable background with no repaint
- * or resize during scroll. Desktops keep the pinned photo.
+ * absolutely positioned. Because `body` is `position: relative` (see above),
+ * the layer's containing block is the body itself, so `inset: 0` stretches it
+ * to the full document height: the cover-cropped photo stays visible across
+ * the ENTIRE page while scrolling, never stops at the initial visual viewport,
+ * and repaints/resizes nothing on scroll or URL-bar changes — it simply scrolls
+ * with the content. Desktops keep the pinned photo.
  */
 @media (max-width: 1023.98px) {
   body::before {

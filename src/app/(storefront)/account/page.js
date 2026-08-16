@@ -7,7 +7,7 @@ import {
   authenticatedRequest,
 } from "@/lib/backend-auth";
 import { ApiClientError } from "@/lib/api-client";
-import { ArrowRightIcon } from "../_components/icons";
+import { ArrowRightIcon, DashboardIcon } from "../_components/icons";
 import { OrderCard } from "./_components/order-card";
 
 export const metadata = {
@@ -173,6 +173,15 @@ export default async function AccountOverviewPage() {
               View profile
               <ArrowRightIcon className="h-4 w-4" />
             </Link>
+            {user?.role === "ADMIN" ? (
+              <Link
+                href="/admin/dashboard"
+                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-cream transition-colors hover:bg-mocha-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 sm:w-auto"
+              >
+                <DashboardIcon className="h-4 w-4" />
+                Admin Dashboard
+              </Link>
+            ) : null}
           </section>
         </div>
       </div>

@@ -33,7 +33,7 @@ export async function generateMetadata({ params }) {
           canonical: `/products/${product.slug}`,
         },
         openGraph: {
-          type: "product",
+          type: "website",
           url: absoluteUrl(`/products/${product.slug}`),
           title: `${product.name} | TAQWA`,
           description,
