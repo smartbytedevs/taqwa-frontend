@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { EmptyState } from "../../_components/empty-state";
 import { ProductCard } from "../../_components/product-card";
+import { ProductRow } from "../../_components/product-row";
 import { SortSelect } from "../../_components/sort-select";
 import {
   fetchCategoryBySlug,
@@ -106,11 +107,11 @@ export default async function CategoryPage({ params, searchParams }) {
 
       <div className="mt-8">
         {products.length > 0 ? (
-          <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+          <ProductRow eyebrow="Category" title={category.name}>
             {products.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
-          </div>
+          </ProductRow>
         ) : (
           <EmptyState
             title={`Nothing in ${category.name} yet`}

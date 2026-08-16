@@ -123,6 +123,24 @@ export function MinusIcon({ className = "h-4 w-4", ...props }) {
   );
 }
 
+export function HeartIcon({ className = "h-5 w-5", ...props }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M12 20.3 5.1 13.4a4.5 4.5 0 1 1 6.4-6.4l.5.5.5-.5a4.5 4.5 0 1 1 6.4 6.4L12 20.3Z" />
+    </svg>
+  );
+}
+
 export function StarIcon({ className = "h-4 w-4", filled = true, ...props }) {
   return (
     <svg

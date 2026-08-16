@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ProductImage } from "./_components/product-image";
 import { EmptyState } from "./_components/empty-state";
 import { ProductCard } from "./_components/product-card";
+import { ProductRow } from "./_components/product-row";
 import { SectionHeading } from "./_components/section-heading";
 import { NewsletterForm } from "./_components/newsletter-form";
 import { HeroCarousel } from "./_components/hero-carousel";
@@ -141,17 +142,16 @@ export default async function HomePage() {
       {/* <ValueProps /> */}
 
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <SectionHeading
-          eyebrow="Curated for you"
-          title="Featured pieces"
-          actionHref="/collection?sort=featured"
-        />
         {featured.length > 0 ? (
-          <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+          <ProductRow
+            eyebrow="Curated for you"
+            title="Featured pieces"
+            actionHref="/collection?sort=featured"
+          >
             {featured.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
-          </div>
+          </ProductRow>
         ) : (
           <EmptyState
             title="Featured pieces are being curated"
@@ -173,17 +173,16 @@ export default async function HomePage() {
       ) : null}
 
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <SectionHeading
-          eyebrow="Just landed"
-          title="New arrivals"
-          actionHref="/collection"
-        />
         {newArrivals.length > 0 ? (
-          <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+          <ProductRow
+            eyebrow="Just landed"
+            title="New arrivals"
+            actionHref="/collection"
+          >
             {newArrivals.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
-          </div>
+          </ProductRow>
         ) : (
           <EmptyState
             title="New arrivals are on the way"

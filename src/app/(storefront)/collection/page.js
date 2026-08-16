@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "../_components/empty-state";
 import { ProductCard } from "../_components/product-card";
+import { ProductRow } from "../_components/product-row";
 import { SortSelect } from "../_components/sort-select";
 import {
   fetchCategories,
@@ -18,6 +19,31 @@ export const metadata = {
     "Browse the full TAQWA collection — premium abayas and elegant everyday modest wear.",
 };
 
+/**
+ * Groups the flat product list by category. Each category becomes one
+ * horizontal product row — products from different categories are never mixed
+ * inside the same row. Uncategorized pieces get their own trailing group.
+ */
+function groupByCategory(products) {
+  const groups = new Map();
+  for (const product of products) {
+    const category = product.category;
+    const key = category?.id || "uncategorized";
+    let group = groups.get(key);
+    if (!group) {
+      group = {
+        key,
+        name: category?.name || "More pieces",
+        slug: category?.slug || null,
+        products: [],
+      };
+      groups.set(key, group);
+    }
+    group.products.push(product);
+  }
+  return Array.from(groups.values());
+}
+
 export default async function CollectionPage({ searchParams }) {
   const { sort } = await searchParams;
   const safeSort = SORTS.has(sort) ? sort : "newest";
@@ -27,6 +53,7 @@ export default async function CollectionPage({ searchParams }) {
     fetchCategories().catch(() => []),
   ]);
   const products = data?.products ?? [];
+  const sections = groupByCategory(products);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
@@ -68,9 +95,19 @@ export default async function CollectionPage({ searchParams }) {
 
       <div className="mt-8">
         {products.length > 0 ? (
-          <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
+          <div className="space-y-16">
+            {sections.map((section) => (
+              <section key={section.key}>
+                <ProductRow
+                  eyebrow="Category"
+                  title={section.name}
+                  actionHref={section.slug ? `/categories/${section.slug}` : undefined}
+                >
+                  {section.products.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </ProductRow>
+              </section>
             ))}
           </div>
         ) : (

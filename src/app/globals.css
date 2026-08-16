@@ -33,15 +33,32 @@
   font-weight: 600;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-jost), Arial, Helvetica, sans-serif;
+}
+
+/*
+ * Site-wide photo backdrop.
+ *
+ * Rendered as a fixed body::before layer (z-index: -1) instead of on `body`
+ * with `background-attachment: fixed`. On mobile browsers that attachment is
+ * unreliable: the cover-sized image paints only a viewport-height band, so
+ * everything below it falls back to the bare background-color — a black band
+ * at the bottom of the page on phones in dark mode (the previous
+ * `prefers-color-scheme` block turned the fallback into `#0a0a0a`). A
+ * fixed-position layer re-sizes with the visual viewport on every URL-bar
+ * collapse/expand, keeps the photo pinned behind content exactly like the
+ * desktop design, and never leaves an unpainted gap. `pointer-events: none`
+ * keeps the layer purely decorative.
+ */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-image: linear-gradient(
       rgba(253, 252, 250, 0.5),
       rgba(253, 252, 250, 0.5)
@@ -50,9 +67,7 @@ body {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  background-attachment: fixed;
-  color: var(--foreground);
-  font-family: var(--font-jost), Arial, Helvetica, sans-serif;
+  background-color: var(--background);
 }
 
 /*
