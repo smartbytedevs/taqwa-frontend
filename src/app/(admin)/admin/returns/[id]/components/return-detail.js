@@ -150,7 +150,7 @@ export function ReturnDetail({ returnId }) {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="text-xs uppercase tracking-wide text-muted">Return</p>
-              <h2 className="mt-1 font-display text-2xl text-ink">
+              <h2 className="mt-1 text-2xl font-semibold tabular-nums text-ink">
                 {returnItem.returnNumber}
               </h2>
               <p className="mt-1 text-sm text-muted">

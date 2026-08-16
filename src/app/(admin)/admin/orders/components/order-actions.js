@@ -4,7 +4,6 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { CircleAlert } from "lucide-react";
 import {
-  cancelOrder,
   completeOrder,
   confirmOrder,
   deliverOrder,
@@ -27,11 +26,11 @@ const EASE = [0.22, 1, 0.36, 1];
  * Admin order actions, derived 1:1 from the backend state machine and the
  * routes that actually exist (adminOrder.routes.js + courier dispatch):
  *
- *   PENDING    → Confirm, Reject, Cancel      (POST /:id/confirm, /:id/reject, /:id/cancel)
- *   CONFIRMED  → Dispatch, Cancel             (POST /courier/dispatch, /:id/cancel)
- *   PROCESSING → Dispatch, Cancel             (legacy compatibility)
- *   DISPATCHED → Ship, Cancel                 (POST /:id/ship, /:id/cancel)
- *   SHIPPED    → Deliver, Return, Cancel      (POST /:id/deliver, /:id/return, /:id/cancel)
+ *   PENDING    → Confirm, Reject              (POST /:id/confirm, /:id/reject)
+ *   CONFIRMED  → Dispatch                     (POST /courier/dispatch)
+ *   PROCESSING → Dispatch                     (legacy compatibility)
+ *   DISPATCHED → Ship                         (POST /:id/ship)
+ *   SHIPPED    → Deliver, Return              (POST /:id/deliver, /:id/return)
  *   DELIVERED  → Complete                     (POST /:id/complete)
  *   COMPLETED / RETURNED / REJECTED / CANCELLED → none (terminal)
  *
@@ -122,16 +121,6 @@ const ACTION_META = {
     dialogClass:
       "bg-[#c9604d] text-white hover:bg-[#b35442] focus-visible:ring-[#c9604d]",
   },
-  cancel: {
-    label: "Cancel order",
-    title: "Cancel order",
-    description: (order) =>
-      `Cancel ${orderNumberFor(order)}. Reserved stock is released and any courier shipment is cancelled best-effort. This action is final.`,
-    confirmLabel: "Cancel order",
-    buttonClass: "border-stone-300 bg-white text-stone-600 hover:bg-stone-50",
-    dialogClass:
-      "bg-stone-600 text-white hover:bg-stone-700 focus-visible:ring-stone-600",
-  },
 };
 
 /** When a manual PENDING order cannot be confirmed yet, show one of these. */
@@ -181,7 +170,6 @@ const calls = {
   confirm: confirmOrder,
   dispatch: dispatchShipment,
   reject: rejectOrder,
-  cancel: cancelOrder,
   ship: shipOrder,
   deliver: deliverOrder,
   return: returnOrder,
@@ -195,14 +183,14 @@ function availableActionsFor(status, courierState, shipmentStatus) {
     ["ACTIVE", "DELIVERED", "CANCELLED"].includes(shipmentStatus);
   switch (status) {
     case "PENDING":
-      return ["confirm", "reject", "cancel"];
+      return ["confirm", "reject"];
     case "CONFIRMED":
     case "PROCESSING":
-      return dispatchHidden ? ["cancel"] : ["cancel", "dispatch"];
+      return dispatchHidden ? [] : ["dispatch"];
     case "DISPATCHED":
-      return ["cancel", "ship"];
+      return ["ship"];
     case "SHIPPED":
-      return ["cancel", "deliver", "return"];
+      return ["deliver", "return"];
     case "DELIVERED":
       return ["complete"];
     default:
