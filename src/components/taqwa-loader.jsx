@@ -18,9 +18,9 @@
  * animation always plays the same on every device.
  *
  * @param {string} [className] Extra classes for the wrapper. Defaults to a
- *   full-viewport height (`min-h-dvh`) for root-level boundaries. Pass a
- *   shorter height (e.g. `min-h-[50vh]`) when the loader renders inside a
- *   persistent layout (storefront content area, account column, admin shell).
+ *   full-viewport height (`min-h-dvh`) for the root-level navigation boundary.
+ *   Pass a shorter height (e.g. `min-h-[50vh]`) when the loader renders inside
+ *   a persistent shell (admin sidebar/header stays put).
  */
 export function TaqwaLoader({ className = "min-h-dvh" }) {
   return (

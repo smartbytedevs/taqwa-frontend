@@ -34,10 +34,11 @@
 }
 
 body {
-  /* `position: relative` makes `body` the containing block for the
-   * site-wide photo backdrop (body::before). On mobile/tablet the backdrop is
-   * absolutely positioned, so it stretches to the full body (document)
-   * height instead of stopping at the viewport — see the media query below. */
+  /* Paints the cream fallback behind the site-wide photo backdrop
+   * (body::before). The backdrop stays a `position: fixed`, viewport-sized
+   * layer on every screen size, so the cover-sized photo is scaled to the
+   * visible viewport only — never to the full document height, which is what
+   * zoomed the floral pattern into huge crops on tall mobile pages. */
   position: relative;
   background-color: var(--background);
   color: var(--foreground);
@@ -48,15 +49,17 @@ body {
  * Site-wide photo backdrop.
  *
  * Rendered as a fixed body::before layer (z-index: -1) instead of on `body`
- * with `background-attachment: fixed`. On mobile browsers that attachment is
- * unreliable: the cover-sized image paints only a viewport-height band, so
- * everything below it falls back to the bare background-color — a black band
- * at the bottom of the page on phones in dark mode (the previous
- * `prefers-color-scheme` block turned the fallback into `#0a0a0a`). A
- * fixed-position layer re-sizes with the visual viewport on every URL-bar
- * collapse/expand, keeps the photo pinned behind content exactly like the
- * desktop design, and never leaves an unpainted gap. `pointer-events: none`
- * keeps the layer purely decorative.
+ * with `background-attachment: fixed`, which mobile browsers handle
+ * unreliably (the cover-sized image can paint only a viewport-height band and
+ * vanish or leave a bare gap on URL-bar changes). A `position: fixed` layer
+ * is sized to the layout viewport on every device, so:
+ *   - `background-size: cover` scales the photo to the visible area — the
+ *     original intended look — rather than stretching it to the document
+ *     height (which zoomed the floral pattern into huge crops on mobile);
+ *   - it stays pinned behind content while scrolling long pages;
+ *   - it re-sizes with the mobile URL bar collapse/expand instead of
+ *     disappearing or leaving an unpainted band behind.
+ * `pointer-events: none` keeps the layer purely decorative.
  */
 body::before {
   content: "";
@@ -73,23 +76,6 @@ body::before {
   background-position: center;
   background-repeat: no-repeat;
   background-color: var(--background);
-}
-
-/*
- * Mobile/tablet: a `position: fixed` backdrop repaints on every scroll and
- * re-sizes as the browser URL bar collapses/expands, which reads as a jittery,
- * "acting weird" photo while swiping. On small screens the layer is instead
- * absolutely positioned. Because `body` is `position: relative` (see above),
- * the layer's containing block is the body itself, so `inset: 0` stretches it
- * to the full document height: the cover-cropped photo stays visible across
- * the ENTIRE page while scrolling, never stops at the initial visual viewport,
- * and repaints/resizes nothing on scroll or URL-bar changes — it simply scrolls
- * with the content. Desktops keep the pinned photo.
- */
-@media (max-width: 1023.98px) {
-  body::before {
-    position: absolute;
-  }
 }
 
 /*
