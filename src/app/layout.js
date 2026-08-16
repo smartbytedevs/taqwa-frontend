@@ -1,19 +1,21 @@
-import { Cormorant_Garamond, Jost } from "next/font/google";
+import localFont from "next/font/local";
 import { BrandIntro } from "@/components/brand-intro";
 import { SITE_URL, absoluteUrl } from "@/lib/seo";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({
+// Self-hosted variable fonts (woff2 committed under src/app/fonts/). No
+// build-time fetch from fonts.googleapis.com, so the production build is
+// immune to the Turbopack `next/font/google` resolution regression and to
+// Google Fonts being unreachable during deployment.
+const cormorant = localFont({
+  src: "./fonts/cormorant-garamond-latin.woff2",
   variable: "--font-cormorant",
-  weight: ["400", "500", "600", "700"],
-  subsets: ["latin"],
   display: "swap",
 });
 
-const jost = Jost({
+const jost = localFont({
+  src: "./fonts/jost-latin.woff2",
   variable: "--font-jost",
-  weight: ["300", "400", "500", "600"],
-  subsets: ["latin"],
   display: "swap",
 });
 
