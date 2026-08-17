@@ -31,28 +31,33 @@ const HOMEPAGE_DESCRIPTION =
   "TAQWA — a curated collection of timeless abayas, soft drapes and elegant everyday wear for the modern woman.";
 
 export const metadata = {
-  title: "Timeless modest fashion — premium abayas & everyday wear",
+  title: "TAQWA | Premium Abayas & Modest Fashion in Chittagong",
   description: HOMEPAGE_DESCRIPTION,
+
   alternates: {
-    canonical: "/",
+    canonical: absoluteUrl("/"),
   },
+
   openGraph: {
     type: "website",
     url: absoluteUrl("/"),
-    title: "Timeless Modest Fashion — Premium Abayas & Everyday Wear | TAQWA",
+    siteName: "TAQWA",
+    locale: "en_BD",
+    title: "TAQWA | Premium Abayas & Modest Fashion in Chittagong",
     description: HOMEPAGE_DESCRIPTION,
     images: [
       {
         url: absoluteUrl("/bg.jpg"),
         width: 1376,
         height: 768,
-        alt: "TAQWA modest fashion",
+        alt: "TAQWA premium abayas and modest fashion",
       },
     ],
   },
+
   twitter: {
     card: "summary_large_image",
-    title: "Timeless Modest Fashion — Premium Abayas & Everyday Wear | TAQWA",
+    title: "TAQWA | Premium Abayas & Modest Fashion in Chittagong",
     description: HOMEPAGE_DESCRIPTION,
     images: [absoluteUrl("/bg.jpg")],
   },
