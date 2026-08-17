@@ -10,19 +10,22 @@ import {
 
 const SOCIAL_LINKS = [
   {
-    label: "Instagram",
-    href: "https://www.instagram.com/taqwaofficialbd/",
-    icon: InstagramIcon,
-  },
-  {
     label: "Facebook",
     href: "https://www.facebook.com/TaQwaCTG",
     icon: FacebookIcon,
+    color: "#1877F2",
+  },
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/taqwaofficialbd/",
+    icon: InstagramIcon,
+    color: "#E4405F",
   },
   {
     label: "WhatsApp",
     href: "https://wa.me/8801626706941",
     icon: WhatsappIcon,
+    color: "#25D366",
   },
 ];
 
@@ -35,7 +38,8 @@ export function StoreFooter({ categories }) {
   return (
     <footer className="mt-20 bg-ink text-cream">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
+        <div className="grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr]">
+          {/* Brand */}
           <div>
             <Link
               href="/"
@@ -44,26 +48,38 @@ export function StoreFooter({ categories }) {
               TAQWA
             </Link>
             <div className="mt-3 h-px w-12 bg-gold" aria-hidden="true" />
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-cream/60">
+            <p className="mt-4 max-w-[220px] text-sm leading-relaxed text-cream/60">
               Timeless modest fashion. Premium abayas and elegant everyday wear,
-              designed in Dhaka for the modern woman.
+              designed in Chittagong for the modern woman.
             </p>
-            <div className="mt-6 flex items-center gap-3">
-              {SOCIAL_LINKS.map(({ label, href, icon: Icon }) => (
+          </div>
+
+          {/* Follow Us */}
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-[0.28em] text-gold">
+              Follow Us
+            </h3>
+            <div className="mt-5 flex items-center gap-3">
+              {SOCIAL_LINKS.map(({ label, href, icon: Icon, color }) => (
                 <a
                   key={label}
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-cream/15 text-cream/70 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold hover:bg-gold/10 hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+                  className="group relative flex h-10 w-10 items-center justify-center rounded-full transition-all duration-300 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+                  style={{ backgroundColor: color }}
                 >
-                  <Icon className="h-5 w-5" />
+                  <Icon className="h-5 w-5 text-white" />
                 </a>
               ))}
             </div>
+            <p className="mt-4 text-xs text-cream/40">
+              Stay connected for new arrivals & exclusive offers.
+            </p>
           </div>
 
+          {/* Shop */}
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-[0.28em] text-gold">
               Shop
@@ -90,6 +106,7 @@ export function StoreFooter({ categories }) {
             </ul>
           </div>
 
+          {/* Account */}
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-[0.28em] text-gold">
               Account
@@ -122,11 +139,30 @@ export function StoreFooter({ categories }) {
             </ul>
           </div>
 
+          {/* Contact */}
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-[0.28em] text-gold">
               Contact
             </h3>
             <ul className="mt-5 space-y-3 text-sm text-cream/70">
+              <li className="flex items-start gap-3">
+                <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=Shop+237+238+AFMI+Plaza+Proborttok+Mor+Nasirabad+Chittagong"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="leading-relaxed transition-colors hover:text-gold"
+                >
+                  Shop# 237/238 (Lift-2), AFMI Plaza,
+                  <br />
+                  Proborttok Mor, Nasirabad,
+                  <br />
+                  Chittagong, Bangladesh
+                  <span className="mt-1 block text-xs text-gold/80">
+                    View on Google Maps
+                  </span>
+                </a>
+              </li>
               <li className="flex items-center gap-3">
                 <MailIcon className="h-4 w-4 shrink-0 text-gold" />
                 <a
@@ -143,17 +179,6 @@ export function StoreFooter({ categories }) {
                   className="transition-colors hover:text-gold"
                 >
                   +880 1626-706941
-                </a>
-              </li>
-              <li className="flex items-center gap-3">
-                <MapPinIcon className="h-4 w-4 shrink-0 text-gold" />
-                <a
-                  href="https://www.google.com/maps/search/?api=1&query=AFMI+Plaza+Proborttok+Mor+Nasirabad+Chittagong"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="transition-colors hover:text-gold"
-                >
-                  AFMI Plaza, Proborttok Mor, Nasirabad, Chittagong
                 </a>
               </li>
             </ul>
