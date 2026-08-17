@@ -269,6 +269,7 @@ export default async function HomePage() {
         "@id": `${SITE_URL}/#website`,
         url: SITE_URL,
         name: "TAQWA",
+        alternateName: "Taqwa",
         inLanguage: "en",
         publisher: { "@id": `${SITE_URL}/#organization` },
       },

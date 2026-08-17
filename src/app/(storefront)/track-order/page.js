@@ -1,9 +1,13 @@
 import { OrderTracker } from "../_components/order-tracker";
+import { absoluteUrl } from "@/lib/seo";
 
 export const metadata = {
   title: "Track your order",
   description:
     "Track your TAQWA order with your order number and phone — from confirmation to delivery.",
+  alternates: {
+    canonical: absoluteUrl("/track-order"),
+  },
 };
 
 /**

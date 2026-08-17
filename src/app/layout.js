@@ -45,7 +45,7 @@ export const metadata = {
   openGraph: {
     type: "website",
     siteName: "TAQWA",
-    locale: "en_US",
+    locale: "en_BD",
     url: absoluteUrl("/"),
     title: "TAQWA — Timeless Modest Fashion",
     description:

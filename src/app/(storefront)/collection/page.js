@@ -21,7 +21,7 @@ export const metadata = {
   title: "All Products",
   description: COLLECTION_DESCRIPTION,
   alternates: {
-    canonical: "/collection",
+    canonical: absoluteUrl("/collection"),
   },
   openGraph: {
     type: "website",

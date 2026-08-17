@@ -28,7 +28,7 @@ export async function generateMetadata({ params }) {
         title: category.name,
         description,
         alternates: {
-          canonical: `/categories/${category.slug}`,
+          canonical: absoluteUrl(`/categories/${category.slug}`),
         },
         openGraph: {
           type: "website",
